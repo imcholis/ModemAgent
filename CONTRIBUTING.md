@@ -6,8 +6,7 @@ Terima kasih ingin membantu pengembangan Modem Agent.
 
 - **Tidak ada klaim dukungan untuk semua perangkat.** Hanya perangkat pada bagian *Tested on device* di README yang sudah diuji; perangkat lain belum tentu didukung.
 - **Tidak ada versi/branch porting terpisah per perangkat.** Jika ingin menyesuaikan untuk perangkat lain, edit langsung bagian yang device-specific di repo, lalu kirim PR. Ini menjaga satu kode utama dan menghindari banyak versi porting.
-- **Jangan menaikkan versi di PR/perubahan rutin** (`versionCode`/`versionName` di `app/build.gradle.kts`) dan **jangan membuat tag atau GitHub release**. Maintainer menentukan versi dan rilis setelah pengujian.
-- Perubahan kode rutin langsung di-push ke `main`. Kontribusi eksternal lewat fork + pull request ke `main`.
+- Kontribusi dilakukan lewat fork + pull request ke branch `main`.
 
 ## Bagian yang biasanya perlu disesuaikan
 

@@ -2,5 +2,5 @@
   "versionCode": 1,
   "versionName": "0.1.6.11",
   "apkUrl": "https://github.com/imcholis/ModemAgent/releases/download/v0.1.6.11/ModemAgent-0.1.6.11.apk",
-  "notes": "Modem Agent 0.1.6.11 (stabil): rebrand aplikasi, applicationId com.modemagent, audit fixes (ADB TCP off, power saver sekali per boot, batas import APN/AI, HTTP API header-only + config tanpa secret, OTA staging background, pengurangan spawn su); 257 test."
+  "notes": "Modem Agent 0.1.6.11 (stabil): rebrand aplikasi, applicationId com.modemagent, audit fixes (ADB TCP off, power saver sekali per boot, batas import APN/AI, HTTP API header-only + config tanpa secret, OTA staging background, pengurangan spawn su); 258 test."
 }

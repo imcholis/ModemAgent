@@ -1,22 +1,25 @@
 # Fitur & Konfigurasi
 
-Modem Agent menggabungkan kebutuhan pemulihan koneksi dan otomasi modem dalam satu aplikasi root.
+Modem Agent menggabungkan pemulihan koneksi modem, kontrol jaringan, dan otomasi perangkat Android root/Magisk dalam satu aplikasi.
 
 ## Fitur
-- **Pemulihan koneksi & Mode Pemulihan** — probe host, Auto Mode Pesawat V1 (Android 7) / V2, tunggu data, auto tethering, retry/backoff, reboot eskalasi, jadwal mulai ulang, jam tenang, preset Seimbang/Cepat Tanggap/Hemat.
-- **Sharing USB (Tethering)** — aktif saat pemulihan, pemulihan macet, monitor trafik.
-- **ADB & Remote** — perbaiki ADB, ADB TCP, kunci publik, perintah scrcpy.
-- **Baterai & Suhu** — Auto Cut Charger (hysteresis), perlindungan suhu CPU, hemat daya saat boot.
-- **Jaringan & Band** — info seluler, Kunci Mode Jaringan, SIM data, kuota & peringatan, riwayat IP, Kunci Band LTE eksperimental (MediaTek/EngineerMode/AT).
-- **APN Manager** — baca/ubah/preset/cadangan/pemulihan APN otomatis.
-- **Notifikasi** — Telegram + teruskan SMS; sakelar alert terpusat.
-- **Akses API & Dashboard** — server lokal bertoken (JSON + dashboard web).
-- **Keamanan & Konflik** — blokir panggilan, deteksi konflik pengaturan lama, ambil alih, AI Scan (BYOK).
-- **Pembaruan Aplikasi** — cek update.json, unduh & pasang OTA.
-- **Backup & Config** — ekspor/impor JSON; editor JSON di Mode Teknis.
-- **Kesiapan Perangkat** — optimasi baterai, izin runtime, `WRITE_SECURE_SETTINGS` + appops, aktifkan izin via root, launcher Magisk `service.d`, izin pasang aplikasi OTA, cek Data Saver.
+
+- **Pemulihan koneksi & Mode Pemulihan** — probe host kustom (ICMP/TCP 443), preset **Seimbang / Cepat Tanggap / Hemat**, Auto Mode Pesawat V1 (Android 7) / V2, tunggu data, auto tethering, retry/backoff, reboot eskalasi, jadwal mulai ulang harian, jam tenang, grafik latensi & statistik 24 jam, Quick Settings tile **Refresh**.
+- **Sharing USB (Tethering)** — aktif saat pemulihan, pemulihan tethering macet (batas menit), monitor trafik data USB.
+- **ADB & Remote** — perbaiki ADB, watchdog ADB, ADB lewat TCP, pemasangan kunci publik ADB, perintah scrcpy, kontrol broadcast ADB (`REFRESH`/`STATUS`/`START`/`STOP`).
+- **Baterai & Suhu** — Auto Cut Charger (hysteresis, batas atas/bawah + interval), perlindungan suhu CPU & jeda pemulihan saat panas, hemat daya saat boot (sekali per boot), peringatan baterai rendah/charger dicabut.
+- **Jaringan & Sinyal** — operator, jenis jaringan, band, EARFCN, RSRP/RSRQ, Kunci Mode Jaringan, SIM data, kuota & peringatan pemakaian data, riwayat IP, LTE guard, Kunci Band LTE eksperimental (MediaTek/EngineerMode/AT).
+- **APN Manager** — baca/tambah/ubah/hapus/pilih + terapkan ulang koneksi, preset operator, cadangan/restore/ekspor/impor (maks 256 KB / 1000 entri), pemulihan APN otomatis.
+- **Notifikasi** — Telegram + teruskan SMS ke Telegram; event: internet putus/pulih, pemulihan gagal, reboot, IP berubah, kuota, baterai rendah/charger dicabut, suhu CPU panas/normal, fallback jaringan, tethering macet, APN/band guard; tes notifikasi; sakelar alert terpusat.
+- **Akses API & Dashboard** — server HTTP JSON lokal bertoken (`X-Token`), dashboard web, rate limit per IP; detail di [API.md](API.md).
+- **Keamanan & Konflik** — blokir panggilan masuk, deteksi konflik script/modul Magisk/aplikasi/setting, backup + ambil alih, AI Scan (BYOK OpenAI-compatible) dengan validasi whitelist.
+- **Pembaruan Aplikasi** — cek `update.json`, unduh via DownloadManager, verifikasi nama paket/versionCode/sertifikat, staging privat, buka penginstal sistem.
+- **Backup & Config** — ekspor/impor JSON (dibatasi 256 KB), editor JSON di Mode Teknis, reset ke bawaan.
+- **Kesiapan Perangkat & Doctor** — optimasi baterai, izin runtime, `WRITE_SECURE_SETTINGS` + appops, aktifkan izin via root, launcher Magisk `service.d`, izin pasang aplikasi OTA, cek Data Saver, pemeriksaan APN/band/konflik.
+- **UI/UX** — tema netral gelap, Bahasa Indonesia, 4 tab (Beranda/Menu/Aktivitas/Pengaturan), log aktivitas humanis + log mentah di Mode Teknis, editor JSON di Mode Teknis.
 
 ## Konfigurasi
+
 `filesDir/config.json` (dapat diedit lewat Backup & Config / editor JSON Mode Teknis). Field utama: `hosts`, `probeIntervalMs`, `probeTimeoutMs`, `failuresBeforeRefresh`, `airplaneMode` (`v1`/`v2`), `airplaneHoldMs`, `dataWaitMs`, `refreshAttempts`, `postRefreshBackoffMs`, `escalateReboot`, `rebootCooldownMs`, `rebootHour`, `autoReboot`, `quietHours*`, `lteGuardEnabled`, `ltePreferredMode`, `dataSimIndex`, `dataQuotaMb`, `dataAlertPct`, `apnGuard*`, `bandLock*`, `tether*`, `adbWatchdog`, `adbTcpPort`, `batteryLimit*`, `batteryAlert*`, `thermal*`, `powerSaverOnBoot`, `telegram*`, `smsForwardEnabled`, `httpApi*`, `aiBaseUrl`, `aiApiKey`, `aiModel`, `updateUrl`, `logMaxBytes`, `bootDelayMs`, `techMode`.
 
-Konfigurasi lama tetap terbaca; field baru memakai nilai default.
+Konfigurasi lama tetap terbaca; field baru memakai nilai default. Token Telegram, `httpApiToken`, dan API key AI disimpan di penyimpanan privat aplikasi dan tidak ditulis ke log.

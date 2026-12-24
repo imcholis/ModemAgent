@@ -20,13 +20,6 @@ APK rilis ditandatangani dengan release key khusus (bukan debug keystore).
 
 `scripts/verify.sh` memakai varian debug untuk unit/Robolectric test + lint; verifikasi artefak rilis dilakukan terpisah dengan `aapt dump badging` dan `apksigner verify --print-certs`.
 
-## Kebijakan versi & rilis
-
-- Versi stabil saat ini: **0.1.6.11** (versionCode 1).
-- Perubahan kode rutin di-push ke `main` **tanpa** menaikkan versi dan **tanpa** membuat tag/release GitHub.
-- Maintainer menaikkan versi dan membuat rilis hanya setelah pengujian; tidak ada auto-release.
-
-
 ## Backup & keamanan
 
 - **Backup keystore + `keystore.properties` ke media offline yang aman.** Jika keystore hilang, tidak ada lagi APK yang bisa di-update di atas versi yang sudah terpasang — pengguna harus uninstall/reinstall untuk setiap rilis baru.

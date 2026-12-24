@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.View.MeasureSpec
 import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.modemagent.R
@@ -60,7 +61,10 @@ class UiScreenshotAuditTest {
 
     @Before
     fun setUp() {
-        assumeTrue("Set MODEMAGENT_AUDIT_DIR to render audit screenshots", auditEnabled())
+        assumeTrue(
+            "Set MODEMAGENT_AUDIT_DIR or MODEMAGENT_LANDING_DIR to render screenshots",
+            auditEnabled() || !System.getenv("MODEMAGENT_LANDING_DIR").isNullOrBlank()
+        )
         val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
         ConfigStore.init(ctx)
         Stats.init(ctx)
@@ -559,6 +563,120 @@ class UiScreenshotAuditTest {
         ShadowDialog.getLatestDialog()?.dismiss()
         settle(80L)
         controller.pause().stop().destroy()
+    }
+
+    private fun landingDir(): File {
+        val dir = File(System.getenv("MODEMAGENT_LANDING_DIR")!!)
+        dir.mkdirs()
+        return dir
+    }
+
+    /**
+     * Full-page screenshots untuk landing page README: header + seluruh isi scroll/grid/log
+     * (semua item, bukan hanya viewport) + bottom navigation. Aktif hanya jika env
+     * MODEMAGENT_LANDING_DIR diset.
+     */
+    @Test
+    fun captureLandingTabsFullPage() {
+        assumeTrue("Set MODEMAGENT_LANDING_DIR to render README screenshots", !System.getenv("MODEMAGENT_LANDING_DIR").isNullOrBlank())
+        val dir = landingDir()
+        applyActiveState()
+        ConfigStore.update(sampleConfig())
+        for (i in 0 until 5) {
+            Stats.recordProbe(true, 35L + i * 7L, now - (5 - i) * 3_600_000L)
+            Stats.recordRefresh(true, now - (5 - i) * 3_600_000L)
+        }
+        Stats.recordOutageStart(now - 4 * 3_600_000L)
+        Stats.recordRecovery(now - 4 * 3_600_000L + 45_000L)
+        Stats.recordProbe(false, -1L, now - 4 * 3_600_000L)
+        Stats.recordRefresh(false, now - 4 * 3_600_000L)
+        AgentLog.i("AGENT", "Agent dimulai · mode pemantauan")
+        AgentLog.i("PROBE", "Terhubung ke 104.18.1.198 · 38 ms")
+        AgentLog.i("APN", "APN utama: Telkomsel Internet (internet)")
+        AgentLog.i("BAND", "Band 3 aktif · kunci band 3,8,40")
+        AgentLog.i("TETHER", "Sharing USB aktif · rndis0 siap")
+        AgentLog.i("REFRESH", "Percobaan pemulihan gagal: timeout")
+        AgentLog.i("NOTIFY", "Telegram aktif · chat terverifikasi")
+        AgentLog.i("DOCTOR", "Semua pemeriksaan perangkat siap")
+        val tabs = listOf(
+            Triple("01_beranda", R.id.nav_home, R.id.tabHome),
+            Triple("02_menu", R.id.nav_manager, R.id.tabManager),
+            Triple("03_aktivitas", R.id.nav_log, R.id.tabLog),
+            Triple("04_pengaturan", R.id.nav_settings, R.id.tabSetelan)
+        )
+        for ((name, navId, tabId) in tabs) {
+            val (controller, activity) = launchMain()
+            selectTab(activity, navId)
+            settle(300L)
+            captureFullPage(activity, tabId, File(dir, "$name.png"))
+            controller.pause().stop().destroy()
+        }
+    }
+
+    private fun captureFullPage(activity: MainActivity, tabId: Int, file: File) {
+        if (!auditEnabled() && System.getenv("MODEMAGENT_LANDING_DIR").isNullOrBlank()) return
+        val decor = activity.window.decorView as ViewGroup
+        ensureLayout(activity, decor)
+        val width = decor.width
+        val bottomNav = activity.findViewById<View>(R.id.bottomNav)
+        val main = bottomNav.parent as ViewGroup
+        val header = main.getChildAt(0)
+        val tab = activity.findViewById<ViewGroup>(tabId)
+        val content: View
+        val contentHeight: Int
+        if (tab is ScrollView) {
+            val child = tab.getChildAt(0)
+            if (child.width <= 0 || child.height <= 0) {
+                child.measure(
+                    MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+                )
+                child.layout(0, 0, width, child.measuredHeight)
+            }
+            content = child
+            contentHeight = child.height.coerceAtLeast(1)
+        } else {
+            val rv = tab.findViewById<RecyclerView>(R.id.rvManagers)
+                ?: tab.findViewById<RecyclerView>(R.id.rvLog)
+            if (rv != null) {
+                rv.layoutParams = rv.layoutParams.apply {
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    if (this is android.widget.LinearLayout.LayoutParams) weight = 0f
+                }
+                if (tabId == R.id.tabLog) {
+                    val parent = rv.parent
+                    if (parent is View && parent.layoutParams is android.widget.LinearLayout.LayoutParams) {
+                        parent.layoutParams = parent.layoutParams.apply {
+                            height = ViewGroup.LayoutParams.WRAP_CONTENT
+                            (this as android.widget.LinearLayout.LayoutParams).weight = 0f
+                        }
+                    }
+                }
+                rv.requestLayout()
+                shadowOf(Looper.getMainLooper()).idle()
+            }
+            tab.measure(
+                MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            )
+            tab.layout(0, 0, width, tab.measuredHeight)
+            content = tab
+            contentHeight = tab.measuredHeight.coerceAtLeast(1)
+        }
+        val headerH = header.height.coerceAtLeast(1)
+        val navH = bottomNav.height.coerceAtLeast(1)
+        val totalH = headerH + 1 + contentHeight + 1 + navH
+        val bmp = Bitmap.createBitmap(width, totalH, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(Color.parseColor("#0D0F12"))
+        val divPaint = android.graphics.Paint().apply { color = Color.parseColor("#2D343D") }
+        var y = 0
+        canvas.save(); canvas.translate(0f, y.toFloat()); header.draw(canvas); canvas.restore(); y += headerH
+        canvas.drawRect(0f, y.toFloat(), width.toFloat(), (y + 1).toFloat(), divPaint); y += 1
+        canvas.save(); canvas.translate(0f, y.toFloat()); content.draw(canvas); canvas.restore(); y += contentHeight
+        canvas.drawRect(0f, y.toFloat(), width.toFloat(), (y + 1).toFloat(), divPaint); y += 1
+        canvas.save(); canvas.translate(0f, y.toFloat()); bottomNav.draw(canvas); canvas.restore()
+        saveBitmap(bmp, file)
     }
 
     private fun findFirstEditText(view: View?): android.widget.EditText? {
