@@ -34,8 +34,8 @@ android {
         // Staying on 25 avoids notification channels and background-service limits on the
         // device while still running fine on newer Android versions.
         targetSdk = 25
-        versionCode = 1
-        versionName = "0.1.6.11"
+        versionCode = 2
+        versionName = "0.1.7"
     }
 
     buildFeatures {

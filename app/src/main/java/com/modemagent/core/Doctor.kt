@@ -123,7 +123,8 @@ object Doctor {
     fun runAll(context: Context): List<Check> {
         val out = ArrayList<Check>()
         val cfg = ConfigStore.get()
-        val root = AgentState.rootAvailable ?: Shell.isRoot()
+        val root = Shell.isRoot()
+        AgentState.rootAvailable = root
 
         out.add(Check("root", root, if (root) "uid=0" else "su tidak tersedia (butuh Magisk/root; mode monitor-only)"))
         out.add(

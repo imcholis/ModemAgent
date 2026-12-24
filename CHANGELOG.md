@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7 (2026-12-25)
+
+- **Root:** deteksi ulang akses root otomatis tanpa restart app — service mengecek ulang tiap 30 detik, Doctor selalu cek fresh, layar manager cek ulang saat resume dan sinkron dengan state service; izin Magisk yang diberikan setelah app start langsung terbaca.
+- **Kualitas:** 258 unit/Robolectric test, 0 lint error.
+
 ## 0.1.6.11 (2026-12-24) — Stabil
 
 - **Rebrand:** aplikasi menjadi **Modem Agent** dengan `applicationId` `com.modemagent`; seluruh embel-embel perangkat dihapus kecuali bagian *Tested on device*. Panduan porting diganti dengan [CONTRIBUTING.md](CONTRIBUTING.md) (penyesuaian perangkat dilakukan langsung di repo, tanpa versi porting terpisah).

@@ -60,6 +60,7 @@ class AgentService : Service() {
         const val ACTION_REFRESH = "com.modemagent.REFRESH"
         private const val NOTIFY_ID = 4711
         const val PREFS = "modemagent_service"
+        private const val ROOT_RECHECK_MS = 30_000L
 
         @Volatile var running = false
         @Volatile var lastHeartbeatElapsed = 0L
@@ -102,6 +103,7 @@ class AgentService : Service() {
     private var lastApnGuardAt = 0L
     private var lastBandStateAt = 0L
     private var lastBandGuardAt = 0L
+    private var lastRootCheckAt = 0L
     private var lastQuotaAlert = 0
     private var lastQuotaMonth = ""
     private var tetherStallCfgMin = -1
@@ -188,6 +190,7 @@ class AgentService : Service() {
         val cfg = ConfigStore.get()
         ensurePolicy(cfg)
         rootAvailable = Shell.isRoot()
+        lastRootCheckAt = SystemClock.elapsedRealtime()
         AgentState.rootAvailable = rootAvailable
         AgentLog.i("SVC", "root=${if (rootAvailable) "yes" else "NO (mode terbatas: monitor + UI/HTTP saja, tanpa aksi root)"}")
         Watchdog.schedule(this)
@@ -237,6 +240,24 @@ class AgentService : Service() {
         }
     }
 
+    /**
+     * Re-checks root periodically so a Magisk grant given after startup is picked up
+     * without restarting the service (startup check can run before the user taps Allow).
+     */
+    private fun refreshRoot(now: Long) {
+        if (lastRootCheckAt != 0L && now - lastRootCheckAt < ROOT_RECHECK_MS) return
+        lastRootCheckAt = now
+        val root = Shell.isRoot()
+        if (root == rootAvailable) return
+        rootAvailable = root
+        AgentState.rootAvailable = root
+        AgentLog.i(
+            "SVC",
+            if (root) "root=yes (izin root terdeteksi)"
+            else "root=NO (izin root dicabut; mode terbatas)"
+        )
+    }
+
     // --------------------------------------------------------------------- tick
 
     private fun tick() {
@@ -248,6 +269,7 @@ class AgentService : Service() {
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("heartbeat_epoch", epoch).apply()
 
         ensurePolicy(cfg)
+        refreshRoot(now)
         ensureHttpApi(cfg)
         ensureCallWatcher(cfg)
 

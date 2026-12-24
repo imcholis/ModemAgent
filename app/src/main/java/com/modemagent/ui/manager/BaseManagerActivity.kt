@@ -48,10 +48,16 @@ abstract class BaseManagerActivity : AppCompatActivity() {
     protected var rootAvailable: Boolean? = null
     private val dynamicRows = ArrayList<Pair<TextView, () -> String>>()
     private var liveAttached = false
+    private var rootChecking = false
 
     private val liveRunnable = object : Runnable {
         override fun run() {
             if (!liveAttached || isFinishing || isDestroyed) return
+            val stateRoot = AgentState.rootAvailable
+            if (stateRoot != null && stateRoot != rootAvailable) {
+                rootAvailable = stateRoot
+                onRootKnown(stateRoot)
+            }
             refreshDynamicRows()
             toolbar.subtitle = subtitle()
             refreshLive()
@@ -113,31 +119,40 @@ abstract class BaseManagerActivity : AppCompatActivity() {
         val initial = rootAvailable
         if (initial != null) {
             onRootKnown(initial)
-        } else {
-            try {
-                io.execute {
-                    val r = try {
-                        Shell.isRoot()
-                    } catch (_: Throwable) {
-                        false
-                    }
-                    main.post {
-                        if (isFinishing || isDestroyed) return@post
-                        rootAvailable = r
-                        onRootKnown(r)
-                        refreshLive()
-                    }
-                }
-            } catch (_: Throwable) {
-            }
         }
     }
 
     override fun onResume() {
         super.onResume()
         liveAttached = true
+        refreshRootState()
         main.removeCallbacks(liveRunnable)
         liveRunnable.run()
+    }
+
+    /** Re-checks root when the screen resumes (e.g. returning from the Magisk grant dialog). */
+    private fun refreshRootState() {
+        if (rootChecking) return
+        rootChecking = true
+        try {
+            io.execute {
+                val r = try {
+                    Shell.isRoot()
+                } catch (_: Throwable) {
+                    false
+                }
+                AgentState.rootAvailable = r
+                main.post {
+                    rootChecking = false
+                    if (isFinishing || isDestroyed) return@post
+                    rootAvailable = r
+                    onRootKnown(r)
+                    refreshLive()
+                }
+            }
+        } catch (_: Throwable) {
+            rootChecking = false
+        }
     }
 
     override fun onPause() {

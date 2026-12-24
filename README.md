@@ -5,7 +5,7 @@
 **Pemulihan koneksi modem otomatis & otomasi perangkat Android berbasis root/Magisk.** Menggantikan MacroDroid dan script modem lama dalam satu aplikasi: pemulihan koneksi, kontrol jaringan, tethering USB, APN Manager, notifikasi Telegram/SMS, HTTP API lokal + dashboard, OTA, dan Doctor.
 
 <p>
-  <img src="https://img.shields.io/badge/versi-0.1.6.11%20(stabil)-2F7DF6?style=flat-square" alt="Versi stabil 0.1.6.11" />
+  <img src="https://img.shields.io/badge/versi-0.1.7%20(stabil)-2F7DF6?style=flat-square" alt="Versi stabil 0.1.7" />
   <img src="https://img.shields.io/badge/Android-7.0%2B%20(API%2024%E2%80%9325)-3DDC84?style=flat-square" alt="Android 7.0+ (API 24-25)" />
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square" alt="Lisensi MIT" />
 </p>
