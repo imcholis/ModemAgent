@@ -1,0 +1,19 @@
+<resources>
+    <!-- Neutral dark base with restrained blue accent (no blue wash over backgrounds). -->
+    <color name="bg">#0D0F12</color>
+    <color name="surface">#161A1F</color>
+    <color name="surface_variant">#1F252C</color>
+    <color name="outline">#2D343D</color>
+    <color name="primary">#2F7DF6</color>
+    <color name="primary_dark">#2563EB</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="secondary">#7AB0FF</color>
+    <color name="secondary_dark">#2563EB</color>
+    <color name="on_secondary">#081018</color>
+    <color name="on_surface">#F3F5F7</color>
+    <color name="muted">#9AA4B2</color>
+    <color name="error">#F87171</color>
+    <color name="warning">#FBBF24</color>
+    <color name="success">#34D399</color>
+    <color name="ic_launcher_background">#0D0F12</color>
+</resources>

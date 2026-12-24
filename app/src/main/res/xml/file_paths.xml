@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- update APK downloaded by DownloadManager into getExternalFilesDir(DOWNLOAD_DIRECTORY)/updates -->
+    <external-files-path
+        name="updates"
+        path="Download/updates/" />
+    <!-- salinan privat terverifikasi yang dipasang (menutup TOCTOU file eksternal) -->
+    <files-path
+        name="private_updates"
+        path="updates/" />
+</paths>

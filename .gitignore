@@ -1,0 +1,26 @@
+# Gradle / build
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
+
+# local artifacts / tooling (not part of the source repo)
+dist/
+channel-refs/
+plans/
+tools/
+.zcode/
+
+# release signing material (jangan pernah di-commit)
+signing/
+keystore.properties
+*.jks
+*.keystore
+
+# OS
+.DS_Store
+Thumbs.db

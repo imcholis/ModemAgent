@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="8dp">
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nama" />
+        <EditText android:id="@+id/etApnName" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="APN" />
+        <EditText android:id="@+id/etApnApn" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:inputType="textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Tipe (mis. default,supl / default,mms)" />
+        <EditText android:id="@+id/etApnType" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:inputType="textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Protokol (IP / IPV6 / IPV4V6 / PPP)" />
+        <EditText android:id="@+id/etApnProtocol" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:inputType="textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Protokol Roaming" />
+        <EditText android:id="@+id/etApnRoaming" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:inputType="textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Tipe Autentikasi (0 tanpa, 1 PAP, 2 CHAP, 3 PAP/CHAP)" />
+        <EditText android:id="@+id/etApnAuth" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Nama Pengguna" />
+        <EditText android:id="@+id/etApnUser" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Kata Sandi" />
+        <EditText android:id="@+id/etApnPass" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Server" />
+        <EditText android:id="@+id/etApnServer" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:inputType="textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Proksi" />
+        <EditText android:id="@+id/etApnProxy" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:inputType="textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Port" />
+        <EditText android:id="@+id/etApnPort" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="MMSC" />
+        <EditText android:id="@+id/etApnMmsc" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:inputType="textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Proksi MMS" />
+        <EditText android:id="@+id/etApnMmsProxy" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:inputType="textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Port MMS" />
+        <EditText android:id="@+id/etApnMmsPort" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:singleLine="true" />
+
+        <TextView style="@style/SettingLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Bearer (0 = bawaan)" />
+        <EditText android:id="@+id/etApnBearer" style="@style/ApnFormInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:singleLine="true" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/swApnCarrierEnabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="APN aktif"
+            android:textColor="@color/on_surface"
+            android:textSize="14sp" />
+    </LinearLayout>
+</ScrollView>
