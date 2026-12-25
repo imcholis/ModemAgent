@@ -3,11 +3,10 @@ package com.modemagent.sys
 import com.modemagent.core.AgentLog
 
 /**
- * Best-effort LTE-preferred guard + data SIM selector via `settings` (root).
- * AOSP RILConstants: 7..12 and 18..22 are the preferred-network modes that include LTE.
- * 9 = LTE/GSM/WCDMA (auto) is the safe default. Changes are written to the
- * Settings.Global keys the telephony stack reads; a radio/airplane cycle or reboot
- * makes some ROMs pick them up.
+ * Guard mode jaringan pilihan + pemilih SIM data via `settings` (root).
+ * AOSP RILConstants: 0..22 valid; 9 = LTE/GSM/WCDMA (auto) default. Nilai pilihan
+ * pengguna (termasuk 2G/3G) ditulis apa adanya ke Settings.Global yang dibaca
+ * telephony stack; siklus radio/airplane atau reboot membuat sebagian ROM membacanya.
  */
 object NetworkGuard {
     val LTE_MODES = setOf(7, 8, 9, 10, 11, 12, 18, 19, 20, 21, 22)
@@ -16,6 +15,9 @@ object NetworkGuard {
     data class WriteResult(val ok: Boolean, val changes: List<String> = emptyList(), val error: String = "")
 
     fun isLteMode(mode: Int): Boolean = mode in LTE_MODES
+
+    /** Target mode for the guard; invalid config values fall back to 9 (auto). */
+    fun targetMode(preferredMode: Int): Int = if (preferredMode in 0..22) preferredMode else 9
 
     fun parseMode(raw: String): Int? = raw.trim().toIntOrNull()
 
@@ -45,8 +47,7 @@ object NetworkGuard {
     fun enforce(lteGuardEnabled: Boolean, preferredMode: Int, dataSimIndex: Int): List<String> {
         val changes = ArrayList<String>()
         if (lteGuardEnabled) {
-            // Non-LTE modes fall back to 9 (LTE/GSM/WCDMA auto) instead of writing a bad value.
-            val target = if (isLteMode(preferredMode)) preferredMode else 9
+            val target = targetMode(preferredMode)
             val modes = readPreferredModes()
             if (modes.isEmpty()) {
                 val r = Shell.run("settings put global preferred_network_mode $target", 10_000L)
@@ -54,12 +55,10 @@ object NetworkGuard {
                 else AgentLog.w("NETGUARD", "gagal set preferred_network_mode=$target rc=${r.rc}")
             } else {
                 for ((key, mode) in modes) {
-                    if (mode == null) continue
-                    if (mode != target) {
-                        val r = Shell.run("settings put global $key $target", 10_000L)
-                        if (r.rc == 0) changes.add("$key: $mode -> $target (LTE guard)")
-                        else AgentLog.w("NETGUARD", "gagal set $key=$target rc=${r.rc}")
-                    }
+                    if (mode == target) continue
+                    val r = Shell.run("settings put global $key $target", 10_000L)
+                    if (r.rc == 0) changes.add("$key: ${mode?.toString() ?: "?"} -> $target (kunci mode)")
+                    else AgentLog.w("NETGUARD", "gagal set $key=$target rc=${r.rc}")
                 }
             }
         }

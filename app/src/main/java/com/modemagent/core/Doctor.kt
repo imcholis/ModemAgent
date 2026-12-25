@@ -255,14 +255,15 @@ object Doctor {
         if (cfg.lteGuardEnabled || cfg.dataSimIndex in 0..1) {
             if (root) {
                 val modes = NetworkGuard.readPreferredModes()
-                val bad = modes.filterValues { it != null && !NetworkGuard.isLteMode(it) }
+                val target = NetworkGuard.targetMode(cfg.ltePreferredMode)
+                val bad = if (cfg.lteGuardEnabled) modes.filterValues { it != null && it != target } else emptyMap()
                 val sim = NetworkGuard.readDataSim()
                 val modeText = modes.entries.joinToString(",") { "${it.key}=${it.value}" }.ifEmpty { "-" }
                 out.add(
                     Check(
                         "net-guard",
                         bad.isEmpty() && (cfg.dataSimIndex !in 0..1 || sim == cfg.dataSimIndex),
-                        "lteGuard=${cfg.lteGuardEnabled} mode=$modeText dataSim=${sim?.toString() ?: "-"} target=${cfg.dataSimIndex}"
+                        "lteGuard=${cfg.lteGuardEnabled} targetMode=$target mode=$modeText dataSim=${sim?.toString() ?: "-"} target=${cfg.dataSimIndex}"
                     )
                 )
             } else {
