@@ -190,7 +190,7 @@ object ApnCli {
             arr.put(
                 a.copy(
                     preferred = a.preferred || a.id == preferredId,
-                    current = a.current || a.id in currentIds
+                    current = if (currentIds.isNotEmpty()) a.id in currentIds else a.current
                 ).toJson(includePassword = true)
             )
         }

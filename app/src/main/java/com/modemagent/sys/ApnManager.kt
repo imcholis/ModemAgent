@@ -101,7 +101,7 @@ object ApnManager {
                 rows = resp.apns.map {
                     it.copy(
                         preferred = it.preferred || it.id == resp.preferredId,
-                        current = it.current || it.id == resp.currentId
+                        current = if (resp.currentId > 0) it.id == resp.currentId else it.current
                     )
                 }
                 preferredId = resp.preferredId
@@ -168,7 +168,7 @@ object ApnManager {
             val marked = rows.map {
                 it.copy(
                     preferred = it.preferred || it.id == preferredId,
-                    current = it.current || it.id in currentIds
+                    current = if (currentIds.isNotEmpty()) it.id in currentIds else it.current
                 )
             }
             val preferred = marked.firstOrNull { it.id == preferredId } ?: marked.firstOrNull { it.preferred }
