@@ -2,7 +2,7 @@
 
 ## Komponen
 - `core/AgentService.kt` — foreground service berisi state machine (probe → Mode Pesawat → tethering → verifikasi → reboot eskalasi), `START_STICKY`, Watchdog AlarmManager 2 menit.
-- `sys/` — akses sistem via root (`Shell.kt`): Tethering/TetherCli, Airplane, AdbHealth, BatteryLimiter, Thermal, NetworkGuard, RadioInfo, SignalWatcher, ApnManager/ApnCli, BandManager/BandBackend/BandCli, DeviceProvisioner.
+- `sys/` — akses sistem via root (`Shell.kt`): Tethering/TetherCli, Airplane, AdbHealth, BatteryLimiter, Thermal, NetworkGuard, RadioInfo, SignalWatcher, ApnManager/ApnCli, BandManager/BandBackend/BandCli, StbRouting (policy routing per-UID via STB), DeviceProvisioner.
 - `core/` — Config/ConfigStore, AgentState, Stats, IpTracker, Notifier/Telegram, ApkInstall, Updater, Doctor, LogFormatter, DeviceReadiness.
 - `net/` — HttpApi + HttpRouter (JSON + dashboard web).
 - `ui/` — MainActivity (4 tab: Beranda/Menu/Aktivitas/Pengaturan), ApnActivity, 11 manager, DoctorActivity, dialog/shared components.

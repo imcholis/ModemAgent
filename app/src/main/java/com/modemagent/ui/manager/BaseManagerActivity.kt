@@ -602,8 +602,9 @@ abstract class BaseManagerActivity : AppCompatActivity() {
         message: String,
         positive: String = "Lanjut",
         destructive: Boolean = false,
+        onCancel: () -> Unit = {},
         onConfirm: () -> Unit
-    ) = ManagerDialogs.confirm(this, title, message, positive, destructive, onConfirm)
+    ) = ManagerDialogs.confirm(this, title, message, positive, destructive, onCancel, onConfirm)
 
     protected fun infoDialog(title: String, message: String) = ManagerDialogs.info(this, title, message)
 

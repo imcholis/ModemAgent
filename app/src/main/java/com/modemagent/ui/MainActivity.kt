@@ -671,8 +671,15 @@ class MainActivity : AppCompatActivity() {
         ManagerRow.Header("PERANGKAT & REMOTE"),
         ManagerRow.Tile("Sharing USB (Tethering)", R.drawable.ic_usb, TetheringManagerActivity::class.java) {
             val st = AgentState
+            val c = ConfigStore.get()
             val t = when (st.tetheringOn) { true -> "Aktif"; false -> "Mati"; null -> "Belum diketahui" }
-            "$t · ${if (ConfigStore.get().autoTether) "otomatis" else "manual"}"
+            val stb = if (!c.stbRoutingEnabled) "" else when {
+                st.tetheringOn != true -> " · STB menunggu"
+                st.stbRouteActive == true -> " · Routing STB aktif"
+                st.stbRouteError.isNotBlank() -> " · Routing STB error"
+                else -> " · Routing STB menunggu"
+            }
+            "$t · ${if (c.autoTether) "otomatis" else "manual"}$stb"
         },
         ManagerRow.Tile("ADB & Remote", R.drawable.ic_remote, AdbRemoteActivity::class.java) {
             val st = AgentState

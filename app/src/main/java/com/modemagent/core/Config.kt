@@ -76,7 +76,8 @@ data class Config(
     val bandAtLockCmd: String = "",
     val bandAtResetCmd: String = "",
     val dataAlertEnabled: Boolean = true,
-    val techMode: Boolean = false
+    val techMode: Boolean = false,
+    val stbRoutingEnabled: Boolean = false
 ) {
     /** Returns a list of human-readable problems; empty means valid. */
     fun validate(): List<String> {
@@ -270,6 +271,7 @@ data class Config(
         o.put("bandAtResetCmd", bandAtResetCmd)
         o.put("dataAlertEnabled", dataAlertEnabled)
         o.put("techMode", techMode)
+        o.put("stbRoutingEnabled", stbRoutingEnabled)
         return o
     }
 
@@ -378,7 +380,8 @@ data class Config(
                 bandAtLockCmd = o.optString("bandAtLockCmd", base.bandAtLockCmd),
                 bandAtResetCmd = o.optString("bandAtResetCmd", base.bandAtResetCmd),
                 dataAlertEnabled = o.optBoolean("dataAlertEnabled", base.dataAlertEnabled),
-                techMode = o.optBoolean("techMode", base.techMode)
+                techMode = o.optBoolean("techMode", base.techMode),
+                stbRoutingEnabled = o.optBoolean("stbRoutingEnabled", base.stbRoutingEnabled)
             )
         }
     }

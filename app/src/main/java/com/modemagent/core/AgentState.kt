@@ -23,6 +23,10 @@ object AgentState {
     @Volatile var refreshCount: Int = 0
     @Volatile var rebootCount: Int = 0
     @Volatile var tetheringOn: Boolean? = null
+    @Volatile var stbRouteActive: Boolean? = null
+    @Volatile var stbRoutePeerIp: String = ""
+    @Volatile var stbRouteInterface: String = ""
+    @Volatile var stbRouteError: String = ""
     @Volatile var airplaneOn: Boolean? = null
     @Volatile var adbEnabled: Boolean? = null
     @Volatile var adbdRunning: Boolean? = null
@@ -86,6 +90,10 @@ object AgentState {
         o.put("refreshCount", refreshCount)
         o.put("rebootCount", rebootCount)
         o.put("tetheringOn", tetheringOn ?: JSONObject.NULL)
+        o.put("stbRouteActive", stbRouteActive ?: JSONObject.NULL)
+        o.put("stbRoutePeerIp", stbRoutePeerIp)
+        o.put("stbRouteInterface", stbRouteInterface)
+        o.put("stbRouteError", stbRouteError)
         o.put("airplaneOn", airplaneOn ?: JSONObject.NULL)
         o.put("adbEnabled", adbEnabled ?: JSONObject.NULL)
         o.put("adbdRunning", adbdRunning ?: JSONObject.NULL)
@@ -143,6 +151,7 @@ object AgentState {
         sb.appendLine("internetOk=${internetOk?.toString() ?: "unknown"} failures=$consecutiveFailures lastProbeLatencyMs=$lastProbeLatencyMs lastProbeHost=$lastProbeHost")
         sb.appendLine("lastProbeDetail=$lastProbeDetail")
         sb.appendLine("tetheringOn=${tetheringOn?.toString() ?: "unknown"} airplaneOn=${airplaneOn?.toString() ?: "unknown"}")
+        sb.appendLine("stbRouteActive=${stbRouteActive?.toString() ?: "unknown"} stbRoutePeerIp=$stbRoutePeerIp stbRouteInterface=$stbRouteInterface stbRouteError=$stbRouteError")
         sb.appendLine("adbEnabled=${adbEnabled?.toString() ?: "unknown"} adbdRunning=${adbdRunning?.toString() ?: "unknown"} usbFunctions=$usbFunctions")
         sb.appendLine("adbTcpPort=$adbTcpPort adbTcpListening=${adbTcpListening?.toString() ?: "unknown"}")
         sb.appendLine("batteryPct=$batteryPct chargingPaused=${chargingPaused?.toString() ?: "unknown"} batteryTempTenthsC=$batteryTempTenthsC batteryPlugged=${batteryPlugged?.toString() ?: "unknown"}")

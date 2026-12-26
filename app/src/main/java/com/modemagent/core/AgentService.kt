@@ -34,6 +34,7 @@ import com.modemagent.sys.RadioInfo
 import com.modemagent.sys.Reboot
 import com.modemagent.sys.Shell
 import com.modemagent.sys.SignalWatcher
+import com.modemagent.sys.StbRouting
 import com.modemagent.sys.TetherStallTracker
 import com.modemagent.sys.Tethering
 import com.modemagent.sys.Thermal
@@ -61,6 +62,7 @@ class AgentService : Service() {
         private const val NOTIFY_ID = 4711
         const val PREFS = "modemagent_service"
         private const val ROOT_RECHECK_MS = 30_000L
+        private const val STB_ROUTE_INTERVAL_MS = 30_000L
 
         @Volatile var running = false
         @Volatile var lastHeartbeatElapsed = 0L
@@ -92,6 +94,11 @@ class AgentService : Service() {
     private var apiPort = -1
     private var policySig = ""
     private var lastTetherEnsureAt = 0L
+    private var stbRoutingInitialized = false
+    private var stbRouteOffApplied = false
+    private var lastStbRouteEnsureAt = 0L
+    private var lastStbTetheringOn: Boolean? = null
+    private var lastStbCfgEnabled: Boolean? = null
     private var lastAdbEnsureAt = 0L
     private var lastAdbStateAt = 0L
     private var lastAdbTcpEnsureAt = 0L
@@ -291,6 +298,7 @@ class AgentService : Service() {
         if (rootAvailable) runApnGuard(cfg, now, false)
         updateBandState(cfg, false)
         if (rootAvailable) runBandGuard(cfg, now, false)
+        syncStbRouting(cfg, now)
 
         if (!cfg.enabled) {
             AgentState.phase = "PAUSED"
@@ -403,6 +411,7 @@ class AgentService : Service() {
                 AgentLog.w("TETHER", "tethering off padahal internet OK -> ensure")
                 val tetherOk = Tethering.ensure(this, cfg.tetherWaitMs)
                 AgentState.tetheringOn = tetherOk
+                if (tetherOk) reapplyStbRouting(cfg)
             }
             // Stalled tethering traffic recovery (opt-in): rndis0 counters frozen for tetherStallMin.
             if (rootAvailable && cfg.autoTether && cfg.tetherStallRecover && pr.ok && AgentState.tetheringOn == true) {
@@ -419,6 +428,7 @@ class AgentService : Service() {
                     AgentLog.w("TETHER", "trafik rndis0 tidak bergerak ${min} mnt -> restart tethering")
                     Notifier.event("tether_stall", "🔌 Trafik tether macet ${min} mnt — restart USB tethering", 300_000L)
                     AgentState.tetheringOn = Tethering.restart(this, cfg.tetherWaitMs)
+                    if (AgentState.tetheringOn == true) reapplyStbRouting(cfg)
                 }
             } else {
                 tetherStallTracker?.reset()
@@ -556,6 +566,7 @@ class AgentService : Service() {
         // 4) re-enable USB tethering and verify rndis came up
         val tetherOk = Tethering.ensure(this, cfg.tetherWaitMs)
         AgentState.tetheringOn = tetherOk
+        if (tetherOk) reapplyStbRouting(cfg)
 
         // 5) verify internet
         val pr = waitForInternet(cfg)
@@ -941,6 +952,120 @@ class AgentService : Service() {
         } else if (cfg.bandLockReapply && AgentState.lteBand.isNotBlank()) {
             AgentState.bandLockState = "applied"
         }
+    }
+
+    // ------------------------------------------------------------ STB app routing
+
+    /**
+     * Menjaga rule routing per-app lewat STB (table 100 + uidrange).
+     *  - cfg off: cleanup sekali (dan sekali saat boot/start) — tidak memanggil shell tiap tick.
+     *  - cfg on + tethering mati: cleanup lalu status "menunggu" (error dikosongkan).
+     *  - cfg on + tethering hidup: ensure tiap [STB_ROUTE_INTERVAL_MS], plus segera saat
+     *    status tethering berubah (nyala/mati).
+     * Kegagalan root/cleanup tidak membiarkan rule yatim; state error diteruskan ke UI.
+     */
+    private fun syncStbRouting(cfg: Config, now: Long) {
+        val tetherOn = AgentState.tetheringOn == true
+        val tetherChanged = lastStbTetheringOn != null && lastStbTetheringOn != tetherOn
+        lastStbTetheringOn = tetherOn
+        val prevCfgEnabled = lastStbCfgEnabled
+        val cfgChanged = prevCfgEnabled != null && prevCfgEnabled != cfg.stbRoutingEnabled
+        lastStbCfgEnabled = cfg.stbRoutingEnabled
+        val force = !stbRoutingInitialized || tetherChanged || cfgChanged
+        stbRoutingInitialized = true
+
+        if (!cfg.stbRoutingEnabled) {
+            if (!force && stbRouteOffApplied) return
+            if (!rootAvailable) {
+                // Hanya laporkan butuh root bila config sebelumnya aktif dan cleanup belum
+                // selesai; fitur yang memang off tidak boleh menampilkan error.
+                val pendingCleanup = prevCfgEnabled == true && !stbRouteOffApplied
+                setStbRouteState(false, "", "", if (pendingCleanup) "Butuh root" else "")
+                return
+            }
+            if (!force && lastStbRouteEnsureAt != 0L && now - lastStbRouteEnsureAt < STB_ROUTE_INTERVAL_MS) return
+            lastStbRouteEnsureAt = now
+            try {
+                val res = StbRouting.cleanup()
+                applyStbRouteResult(res)
+                if (res.ok) {
+                    stbRouteOffApplied = true
+                    lastStbRouteEnsureAt = 0L
+                }
+            } catch (t: Throwable) {
+                AgentLog.w("STBROUTE", "cleanup error: ${t.javaClass.simpleName}: ${t.message}")
+                setStbRouteState(false, "", "", "Error: ${t.message ?: t.javaClass.simpleName}")
+            }
+            return
+        }
+
+        if (!tetherOn) {
+            if (!force && stbRouteOffApplied) return
+            if (!rootAvailable) {
+                // Tethering mati: tidak ada rule yang perlu dipasang; status "menunggu" bersih.
+                setStbRouteState(false, "", "", "")
+                return
+            }
+            if (!force && lastStbRouteEnsureAt != 0L && now - lastStbRouteEnsureAt < STB_ROUTE_INTERVAL_MS) return
+            lastStbRouteEnsureAt = now
+            try {
+                val res = StbRouting.cleanup()
+                applyStbRouteResult(res)
+                if (res.ok) {
+                    stbRouteOffApplied = true
+                    lastStbRouteEnsureAt = 0L
+                }
+            } catch (t: Throwable) {
+                AgentLog.w("STBROUTE", "cleanup error: ${t.javaClass.simpleName}: ${t.message}")
+                setStbRouteState(false, "", "", "Error: ${t.message ?: t.javaClass.simpleName}")
+            }
+            return
+        }
+        if (!rootAvailable) {
+            setStbRouteState(false, "", "", "Butuh root")
+            return
+        }
+        val wasOffApplied = stbRouteOffApplied
+        stbRouteOffApplied = false
+        if (!force && !wasOffApplied && lastStbRouteEnsureAt != 0L &&
+            now - lastStbRouteEnsureAt < STB_ROUTE_INTERVAL_MS
+        ) return
+        lastStbRouteEnsureAt = now
+        try {
+            applyStbRouteResult(StbRouting.ensure(this))
+        } catch (t: Throwable) {
+            AgentLog.w("STBROUTE", "ensure error: ${t.javaClass.simpleName}: ${t.message}")
+            setStbRouteState(false, "", "", "Error: ${t.message ?: t.javaClass.simpleName}")
+        }
+    }
+
+    /** Reapply setelah Tethering.ensure()/restart() sukses (jaringan bisa berganti peer DHCP). */
+    private fun reapplyStbRouting(cfg: Config) {
+        if (!cfg.stbRoutingEnabled || !rootAvailable) return
+        stbRouteOffApplied = false
+        lastStbRouteEnsureAt = SystemClock.elapsedRealtime()
+        lastStbTetheringOn = true
+        try {
+            applyStbRouteResult(StbRouting.reapply(this))
+        } catch (t: Throwable) {
+            AgentLog.w("STBROUTE", "reapply error: ${t.javaClass.simpleName}: ${t.message}")
+            setStbRouteState(false, "", "", "Error: ${t.message ?: t.javaClass.simpleName}")
+        }
+    }
+
+    private fun applyStbRouteResult(res: StbRouting.Result) {
+        val st = res.status
+        AgentState.stbRouteActive = st.active
+        AgentState.stbRoutePeerIp = st.peerIp
+        AgentState.stbRouteInterface = st.iface
+        AgentState.stbRouteError = if (res.ok) "" else res.error.ifBlank { st.error }
+    }
+
+    private fun setStbRouteState(active: Boolean, peer: String, iface: String, error: String) {
+        AgentState.stbRouteActive = active
+        AgentState.stbRoutePeerIp = peer
+        AgentState.stbRouteInterface = iface
+        AgentState.stbRouteError = error
     }
 
     private fun ensureHttpApi(cfg: Config) {

@@ -98,6 +98,10 @@ class UiScreenshotAuditTest {
         AgentState.refreshCount = 0
         AgentState.rebootCount = 0
         AgentState.tetheringOn = null
+        AgentState.stbRouteActive = null
+        AgentState.stbRoutePeerIp = ""
+        AgentState.stbRouteInterface = ""
+        AgentState.stbRouteError = ""
         AgentState.airplaneOn = null
         AgentState.adbEnabled = null
         AgentState.adbdRunning = null

@@ -1,5 +1,11 @@
 # Changelog
 
+## Belum Dirilis
+
+- **Internet via STB (khusus app):** routing traffic UID app ini sendiri lewat STB OpenWRT memakai table 100 + `ip rule uidrange` priority 12000 (sebelum rule fwmark netd 13000/19000), deteksi otomatis `rndis0` + IP peer STB dinamis dari neighbor/ARP, toggle default nonaktif di **Sharing USB** dengan dialog konfirmasi dan peringatan Tailscale, status live + error, integrasi lifecycle `AgentService` (ensure berkala, cleanup saat off/tethering mati, reapply setelah tethering). Butuh root, Sharing USB aktif, dan inject STB; tidak mengubah konfigurasi STB.
+- **Remote scrcpy via ADB TCP lewat STB:** perintah di menu **ADB & Remote** memakai host `RadioInfo.lanIp()` (rndis0 `192.168.42.129`) + port config (`adbTcpPort`, default 5555): `adb connect <host>:<port>` lalu `scrcpy -s <host>:<port> --force-adb-forward` (adb reverse tidak berfungsi di Android 7.1.2 ini). Keterangan Tailscale STB off, ADB USB putus sementara, dan authorization pertama; perubahan port ke 0 langsung mematikan listener via `AdbHealth.disableTcp`; referensi skrip lama dihapus; dokumentasi alur laptop → STB → HP:5555 ditambahkan.
+- **Kualitas:** unit test parser routing STB, test field config, Robolectric test kartu STB dan UI ADB & Remote (`TetheringStbUiTest`, `AdbRemoteUiTest`).
+
 ## 0.1.7 (2026-12-25)
 
 - **Root:** deteksi ulang akses root otomatis tanpa restart app — service mengecek ulang tiap 30 detik, Doctor selalu cek fresh, layar manager cek ulang saat resume dan sinkron dengan state service; izin Magisk yang diberikan setelah app start langsung terbaca.

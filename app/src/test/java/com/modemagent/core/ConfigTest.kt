@@ -133,6 +133,19 @@ class ConfigTest {
     }
 
     @Test
+    fun stbRoutingFieldDefaultsOffAndRoundTrips() {
+        assertFalse(Config.DEFAULTS.stbRoutingEnabled)
+        // Config lama tanpa field baru tetap terbaca dengan default false.
+        assertFalse(Config.fromJson(org.json.JSONObject("{}"), Config.DEFAULTS).stbRoutingEnabled)
+        assertFalse(Config.fromJson(org.json.JSONObject("{}")).stbRoutingEnabled)
+        val c = Config.DEFAULTS.copy(stbRoutingEnabled = true)
+        assertTrue(c.validate().isEmpty())
+        assertTrue(c.toJson().getBoolean("stbRoutingEnabled"))
+        assertEquals(c, Config.fromJson(c.toJson(), Config.DEFAULTS))
+        assertTrue(c.sanitized().stbRoutingEnabled)
+    }
+
+    @Test
     fun bandFieldsValidateSanitizeAndRoundTrip() {
         val c = Config.DEFAULTS.copy(
             bandLockEnabled = true,

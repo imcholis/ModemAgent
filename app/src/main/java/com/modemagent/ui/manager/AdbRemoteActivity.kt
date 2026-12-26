@@ -5,6 +5,7 @@ import com.modemagent.core.AgentState
 import com.modemagent.core.ConfigStore
 import com.modemagent.net.HttpRouter
 import com.modemagent.sys.AdbHealth
+import com.modemagent.sys.RadioInfo
 import com.google.android.material.button.MaterialButton
 
 /** Manager ADB & Remote: perbaikan ADB, ADB lewat jaringan, kunci akses, scrcpy. */
@@ -44,11 +45,10 @@ class AdbRemoteActivity : BaseManagerActivity() {
             }
         }
         detailRow(status, "ADB Lewat Jaringan") {
-            val st = AgentState
-            val port = st.adbTcpPort.takeIf { it > 0 } ?: ConfigStore.get().adbTcpPort
+            val port = ConfigStore.get().adbTcpPort
             when {
                 port <= 0 -> "Nonaktif"
-                st.adbTcpListening == true -> "Port $port · siap diakses"
+                AgentState.adbTcpListening == true && AgentState.adbTcpPort == port -> "Port $port · siap diakses"
                 else -> "Port $port · belum aktif"
             }
         }
@@ -108,11 +108,14 @@ class AdbRemoteActivity : BaseManagerActivity() {
                     if (n == null || (n != 0 && n !in 1024..65_535)) "Harus 0 atau 1024–65535" else null
                 }
             ) { v ->
-                saveConfig { it.copy(adbTcpPort = v.toIntOrNull() ?: 5555) }
+                val newPort = v.toIntOrNull() ?: 5555
+                if (saveConfig { it.copy(adbTcpPort = newPort) }) {
+                    applyPortFromUi(newPort)
+                }
             }
         }
 
-        val key = card("Kunci Akses ADB", "Tambahkan kunci publik laptop agar ADB lewat jaringan langsung terhubung tanpa dialog izin.")
+        val key = card("Kunci Akses ADB", "Kunci publik laptop agar ADB TCP tanpa dialog izin.")
         addButton(key, "Pasang Kunci Publik", primary = false) {
             if (!requireRoot()) return@addButton
             editDialog(
@@ -132,19 +135,63 @@ class AdbRemoteActivity : BaseManagerActivity() {
             infoRow(key, "Alternatif lewat API", mono = true) { "POST /adbkey dengan header X-Password dan isi kunci publik satu baris" }
         }
 
-        val scr = card("Kontrol Layar dari Laptop", "Jalankan perintah ini di laptop yang terhubung ke jaringan HP.")
-        infoRow(scr, "Perintah di Laptop", mono = true) {
-            val port = ConfigStore.get().adbTcpPort.takeIf { it > 0 } ?: 5555
-            val host = com.modemagent.sys.RadioInfo.lanIp()
-            "adb connect $host:$port\nscrcpy --tcpip=$host:$port"
+        val scr = card("Kontrol Layar dari Laptop", "Kontrol HP dari laptop lewat STB.")
+        detailRow(scr, "Host") { RadioInfo.lanIp() }
+        detailRow(scr, "Port") {
+            ConfigStore.get().adbTcpPort.takeIf { it > 0 }?.toString() ?: "Nonaktif"
         }
+        infoRow(scr, "Perintah di Laptop", mono = true) { laptopCommands() }
+        sectionLabel(scr, "Catatan")
+        detailRow(scr, "Tailscale STB", accentValue = true) { "Wajib OFF (route 192.168.42.0/24)" }
+        detailRow(scr, "ADB USB") { "Putus sementara saat TCP" }
+        detailRow(scr, "Unauthorized") { "Izin di HP / pasang kunci" }
         addButton(scr, "Salin Perintah ADB", primary = false) {
-            val port = ConfigStore.get().adbTcpPort.takeIf { it > 0 } ?: 5555
-            val host = com.modemagent.sys.RadioInfo.lanIp()
-            copyText("Perintah ADB", "adb connect $host:$port\nscrcpy --tcpip=$host:$port")
+            copyText("Perintah ADB", laptopCommands())
         }
         if (techMode()) {
-            infoRow(scr, "Skrip bantuan", mono = true) { "scripts/scrcpy-manager.ps1 di komputer/laptop" }
+            infoRow(scr, "Route", mono = true) {
+                val port = ConfigStore.get().adbTcpPort
+                if (port > 0) "Laptop -> STB -> HP:${RadioInfo.lanIp()}:$port"
+                else "Laptop -> STB -> HP (port ADB TCP nonaktif)"
+            }
         }
+    }
+
+    private fun laptopCommands(): String {
+        val port = ConfigStore.get().adbTcpPort
+        if (port <= 0) return "ADB TCP nonaktif (Port 0).\nAtur port 1024–65535 di atas untuk memakai scrcpy."
+        val host = RadioInfo.lanIp()
+        return "adb connect $host:$port\nscrcpy -s $host:$port --force-adb-forward"
+    }
+
+    /** Terapkan perubahan port ADB TCP segera; port 0 mematikan listener lewat AdbHealth.disableTcp. */
+    private fun applyPortFromUi(newPort: Int) {
+        if (rootAvailable != true) {
+            if (rootAvailable == false) toast("Butuh root untuk menerapkan port ADB TCP")
+            else toast("Memeriksa akses root… port diterapkan oleh service")
+            return
+        }
+        val label = if (newPort == 0) "Mematikan ADB TCP…" else "Mengatur ADB TCP port $newPort…"
+        runTask(label = label, block = {
+            if (newPort == 0) {
+                val ok = AdbHealth.disableTcp()
+                AgentState.adbTcpPort = 0
+                if (ok) AgentState.adbTcpListening = false else AgentState.adbTcpListening = true
+                ok
+            } else {
+                val ok = AdbHealth.ensureTcpAdb(newPort)
+                AgentState.adbTcpPort = newPort
+                AgentState.adbTcpListening = ok
+                ok
+            }
+        }, onDone = { ok ->
+            toast(
+                if (ok) {
+                    if (newPort == 0) "ADB TCP dimatikan" else "ADB TCP port $newPort aktif"
+                } else {
+                    "Gagal menerapkan port ADB TCP"
+                }
+            )
+        })
     }
 }

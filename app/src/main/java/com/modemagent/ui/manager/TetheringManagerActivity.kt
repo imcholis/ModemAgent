@@ -1,12 +1,14 @@
 package com.modemagent.ui.manager
 
 import android.content.Intent
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.modemagent.core.AgentState
 import com.modemagent.core.ConfigStore
 import com.modemagent.sys.RadioInfo
+import com.modemagent.sys.StbRouting
 import com.modemagent.sys.Tethering
 
-/** Manager Sharing USB (Tethering): status, trafik, otomatis, dan pemulihan macet. */
+/** Manager Sharing USB (Tethering): status, trafik, otomatis, pemulihan macet, routing STB. */
 class TetheringManagerActivity : BaseManagerActivity() {
     override fun title(): String = "Sharing USB (Tethering)"
 
@@ -48,7 +50,13 @@ class TetheringManagerActivity : BaseManagerActivity() {
                 Triple("Pastikan Aktif", true) {
                     if (requireRoot()) {
                         val wait = ConfigStore.get().tetherWaitMs
-                        runTask(label = "Menyalakan sharing USB…", block = { Tethering.ensure(this, wait) }, onDone = { ok ->
+                        runTask(label = "Menyalakan sharing USB…", block = {
+                            val ok = Tethering.ensure(this, wait)
+                            if (ok && ConfigStore.get().stbRoutingEnabled) {
+                                applyStbResult(StbRouting.reapply(this))
+                            }
+                            ok
+                        }, onDone = { ok ->
                             toast(if (ok) "Sharing USB aktif" else "Gagal menyalakan sharing USB")
                         })
                     }
@@ -56,7 +64,13 @@ class TetheringManagerActivity : BaseManagerActivity() {
                 Triple("Mulai Ulang", false) {
                     if (requireRoot()) {
                         val wait = ConfigStore.get().tetherWaitMs
-                        runTask(label = "Memulai ulang sharing USB…", block = { Tethering.restart(this, wait) }, onDone = { ok ->
+                        runTask(label = "Memulai ulang sharing USB…", block = {
+                            val ok = Tethering.restart(this, wait)
+                            if (ok && ConfigStore.get().stbRoutingEnabled) {
+                                applyStbResult(StbRouting.reapply(this))
+                            }
+                            ok
+                        }, onDone = { ok ->
                             toast(if (ok) "Sharing USB dimulai ulang" else "Gagal memulai ulang sharing USB")
                         })
                     }
@@ -88,7 +102,161 @@ class TetheringManagerActivity : BaseManagerActivity() {
         row(auto, "Peringatan Tethering Macet", "Ikuti fitur Pulihkan Otomatis di atas", { "Atur" }, accentValue = true) {
             startActivity(Intent(this, NotificationManagerActivity::class.java))
         }
+
+        val stb = card(
+            "Internet via STB (khusus app)",
+            "Route hanya app ini lewat STB."
+        )
+        detailRow(stb, "Tailscale STB", accentValue = true) { "Wajib OFF (route 192.168.42.0/24)" }
+        detailRow(stb, "Syarat") { "Root · Sharing USB · Inject STB" }
+        detailRow(stb, "Ubah STB") { "Tidak" }
+        var stbSuppress = false
+        lateinit var stbSwitch: SwitchMaterial
+        stbSwitch = switchRow(
+            stb,
+            "Aktifkan Routing STB",
+            "Hanya app ini; app lain tetap seluler",
+            c.stbRoutingEnabled
+        ) { checked ->
+            if (stbSuppress) return@switchRow
+            if (!checked) {
+                if (saveConfigSilent { it.copy(stbRoutingEnabled = false) }) {
+                    disableStbFromUi()
+                } else {
+                    stbSuppress = true
+                    stbSwitch.isChecked = true
+                    stbSuppress = false
+                }
+            } else {
+                confirmDialog(
+                    title = "Aktifkan Internet via STB?",
+                    message = "• Hanya app ini yang lewat STB\n" +
+                        "• Butuh root, Sharing USB, inject STB\n" +
+                        "• Matikan Tailscale STB (route 192.168.42.0/24)\n" +
+                        "• Tidak mengubah pengaturan STB",
+                    positive = "Aktifkan",
+                    onCancel = {
+                        stbSuppress = true
+                        stbSwitch.isChecked = false
+                        stbSuppress = false
+                    }
+                ) {
+                    if (saveConfigSilent { it.copy(stbRoutingEnabled = true) }) {
+                        enableStbFromUi()
+                    } else {
+                        stbSuppress = true
+                        stbSwitch.isChecked = false
+                        stbSuppress = false
+                    }
+                }
+            }
+        }
+        stbSwitch.contentDescription = "Aktifkan Routing STB"
+        detailRow(stb, "Status") {
+            val cfg = ConfigStore.get()
+            when {
+                !cfg.stbRoutingEnabled -> "Nonaktif"
+                AgentState.tetheringOn != true -> "Menunggu Sharing USB"
+                AgentState.stbRouteActive == true -> "Aktif"
+                AgentState.stbRouteError.isNotBlank() -> "Gagal"
+                AgentState.stbRouteActive == false -> "Belum aktif"
+                else -> "Memeriksa…"
+            }
+        }
+        detailRow(stb, "IP STB") { AgentState.stbRoutePeerIp.ifBlank { "—" } }
+        detailRow(stb, "Interface") { AgentState.stbRouteInterface.ifBlank { "—" } }
+        detailRow(stb, "Rule") { if (AgentState.stbRouteActive == true) "Aktif (table 100)" else "Nonaktif" }
+        infoRow(stb, "Error") { AgentState.stbRouteError.ifBlank { "—" } }
+        addButtonRow(
+            stb,
+            listOf(
+                Triple("Terapkan Ulang", false) { reapplyStbFromUi() },
+                Triple("Bersihkan", false) { cleanupStbFromUi() }
+            )
+        )
     }
+
+    private fun enableStbFromUi() {
+        if (AgentState.tetheringOn != true) {
+            val noRoot = rootAvailable == false
+            setStbState(false, "", "", if (noRoot) "Butuh root" else "")
+            toast(
+                if (noRoot) "Butuh root — rule belum dapat dipasang"
+                else "Menunggu Sharing USB aktif — rule belum dipasang"
+            )
+            return
+        }
+        if (rootAvailable != true) {
+            val noRoot = rootAvailable == false
+            if (noRoot) setStbState(false, "", "", "Butuh root")
+            toast(if (noRoot) "Butuh root untuk routing STB" else "Memeriksa akses root… coba lagi sebentar")
+            return
+        }
+        runTask(label = "Menerapkan routing STB…", block = { StbRouting.reapply(this) }, onDone = { res ->
+            applyStbResult(res)
+            toast(
+                if (res.ok) "Routing STB aktif via ${res.status.peerIp.ifBlank { "STB" }}"
+                else "Routing STB gagal: ${stbError(res)}"
+            )
+        })
+    }
+
+    private fun disableStbFromUi() {
+        if (rootAvailable == false) {
+            val msg = "Butuh root — rule mungkin masih aktif"
+            setStbState(false, "", "", msg)
+            toast(msg)
+            return
+        }
+        runTask(label = "Membersihkan routing STB…", block = { StbRouting.cleanup() }, onDone = { res ->
+            applyStbResult(res)
+            toast(if (res.ok) "Routing STB dinonaktifkan" else "Gagal membersihkan: ${stbError(res)}")
+        })
+    }
+
+    private fun reapplyStbFromUi() {
+        if (!ConfigStore.get().stbRoutingEnabled) {
+            toast("Aktifkan sakelar Internet via STB terlebih dahulu")
+            return
+        }
+        if (AgentState.tetheringOn != true) {
+            toast("Menunggu Sharing USB aktif — rule tidak diterapkan")
+            return
+        }
+        if (!requireRoot()) return
+        runTask(label = "Menerapkan ulang routing STB…", block = { StbRouting.reapply(this) }, onDone = { res ->
+            applyStbResult(res)
+            toast(
+                if (res.ok) "Routing STB diterapkan ulang via ${res.status.peerIp.ifBlank { "STB" }}"
+                else "Gagal: ${stbError(res)}"
+            )
+        })
+    }
+
+    private fun cleanupStbFromUi() {
+        if (!requireRoot()) return
+        val willReapply = ConfigStore.get().stbRoutingEnabled
+        runTask(label = "Membersihkan rule routing STB…", block = { StbRouting.cleanup() }, onDone = { res ->
+            applyStbResult(res)
+            val okMsg = if (willReapply) "Rule STB dibersihkan (akan diterapkan ulang otomatis)" else "Rule STB dibersihkan"
+            toast(if (res.ok) okMsg else "Gagal: ${stbError(res)}")
+        })
+    }
+
+    private fun applyStbResult(res: StbRouting.Result) {
+        val st = res.status
+        setStbState(st.active, st.peerIp, st.iface, if (res.ok) "" else res.error.ifBlank { st.error })
+    }
+
+    private fun setStbState(active: Boolean, peer: String, iface: String, error: String) {
+        AgentState.stbRouteActive = active
+        AgentState.stbRoutePeerIp = peer
+        AgentState.stbRouteInterface = iface
+        AgentState.stbRouteError = error
+    }
+
+    private fun stbError(res: StbRouting.Result): String =
+        res.error.ifBlank { res.status.error }.ifBlank { "kesalahan tidak diketahui" }
 
     private fun bytes(v: Long): String = RadioInfo.formatBytes(v).replace('.', ',')
 }

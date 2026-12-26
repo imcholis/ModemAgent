@@ -160,14 +160,16 @@ object ManagerDialogs {
         message: String,
         positive: String = "Lanjut",
         destructive: Boolean = false,
+        onCancel: () -> Unit = {},
         onConfirm: () -> Unit
     ) {
         val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle(title)
             .setMessage(message)
-            .setNegativeButton("Batal", null)
+            .setNegativeButton("Batal") { _, _ -> onCancel() }
             .setPositiveButton(positive) { _, _ -> onConfirm() }
             .create()
+        dialog.setOnCancelListener { onCancel() }
         dialog.setOnShowListener {
             styleButtons(dialog, destructive)
             applyOverlay(dialog)
