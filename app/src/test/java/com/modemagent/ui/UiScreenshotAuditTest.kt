@@ -69,7 +69,7 @@ class UiScreenshotAuditTest {
         ConfigStore.init(ctx)
         Stats.init(ctx)
         Stats.resetForTest()
-        ConfigStore.update(Config.DEFAULTS.copy(httpApiToken = "screenshot-token-fixed"))
+        ConfigStore.update(Config.DEFAULTS.copy())
         resetState()
     }
 
@@ -204,7 +204,6 @@ class UiScreenshotAuditTest {
 
     private fun sampleConfig(tech: Boolean = false, configured: Boolean = true): Config =
         Config.DEFAULTS.copy(
-            httpApiToken = "screenshot-token-fixed",
             techMode = tech,
             telegramBotToken = if (configured) "123456789:AAFakeTokenForScreens" else "",
             telegramChatId = if (configured) "-1001234567890" else "",

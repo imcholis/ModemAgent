@@ -60,7 +60,7 @@ data class Config(
     val quietEndHour: Int = 5,
     val httpApiEnabled: Boolean = true,
     val httpApiPort: Int = 8080,
-    val httpApiToken: String = "",
+    val httpApiPasswordHash: String = "",
     val bootDelayMs: Long = 20_000L,
     val logMaxBytes: Long = 512L * 1024L,
     val apnGuardEnabled: Boolean = false,
@@ -108,7 +108,9 @@ data class Config(
         if (ltePreferredMode !in 0..22) errors.add("ltePreferredMode harus 0..22")
         if (dataSimIndex !in -1..1) errors.add("dataSimIndex harus -1..1 (-1=off, 0/1=slot SIM)")
         if (httpApiPort !in 1024..65_535) errors.add("httpApiPort harus 1024..65535")
-        if (httpApiToken.isNotEmpty() && httpApiToken.length < MIN_TOKEN_LEN) errors.add("httpApiToken minimal $MIN_TOKEN_LEN karakter")
+        if (httpApiPasswordHash.isNotEmpty() && !PasswordAuth.isValidHash(httpApiPasswordHash)) {
+            errors.add("httpApiPasswordHash tidak valid")
+        }
         if (bootDelayMs !in 0L..300_000L) errors.add("bootDelayMs harus 0..300000")
         if (logMaxBytes !in 16L * 1024L..10L * 1024L * 1024L) errors.add("logMaxBytes harus 16KB..10MB")
         if (adbTcpPort != 0 && adbTcpPort !in 1024..65_535) errors.add("adbTcpPort harus 0 (off) atau 1024..65535")
@@ -251,7 +253,7 @@ data class Config(
         o.put("quietEndHour", quietEndHour)
         o.put("httpApiEnabled", httpApiEnabled)
         o.put("httpApiPort", httpApiPort)
-        o.put("httpApiToken", httpApiToken)
+        o.put("httpApiPasswordHash", httpApiPasswordHash)
         o.put("bootDelayMs", bootDelayMs)
         o.put("logMaxBytes", logMaxBytes)
         o.put("apnGuardEnabled", apnGuardEnabled)
@@ -274,7 +276,7 @@ data class Config(
     /** Config without secrets, for /status. */
     fun toPublicJson(): JSONObject {
         val o = toJson()
-        o.remove("httpApiToken")
+        o.remove("httpApiPasswordHash")
         o.remove("telegramBotToken")
         o.remove("telegramChatId")
         o.remove("aiApiKey")
@@ -282,7 +284,6 @@ data class Config(
     }
 
     companion object {
-        const val MIN_TOKEN_LEN = 16
         val DEFAULTS = Config()
         val HOST_REGEX = Regex("^[A-Za-z0-9][A-Za-z0-9.\\-:]{0,252}$")
 
@@ -361,7 +362,7 @@ data class Config(
                 quietEndHour = o.optInt("quietEndHour", base.quietEndHour),
                 httpApiEnabled = o.optBoolean("httpApiEnabled", base.httpApiEnabled),
                 httpApiPort = o.optInt("httpApiPort", base.httpApiPort),
-                httpApiToken = o.optString("httpApiToken", base.httpApiToken),
+                httpApiPasswordHash = o.optString("httpApiPasswordHash", base.httpApiPasswordHash),
                 bootDelayMs = o.optLong("bootDelayMs", base.bootDelayMs),
                 logMaxBytes = o.optLong("logMaxBytes", base.logMaxBytes),
                 apnGuardEnabled = o.optBoolean("apnGuardEnabled", base.apnGuardEnabled),

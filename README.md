@@ -29,7 +29,7 @@
 - **ADB & Remote** — perbaiki ADB/watchdog, ADB lewat TCP, pasang kunci publik ADB, perintah `scrcpy`, kontrol broadcast ADB (`REFRESH`/`STATUS`/`START`/`STOP`).
 - **Baterai & Suhu** — Auto Cut Charger dengan hysteresis (batas atas/bawah + interval), batas suhu CPU & jeda pemulihan saat panas, hemat daya saat boot (sekali per boot), peringatan baterai rendah/charger dicabut.
 - **Notifikasi Telegram & SMS** — event internet putus/pulih, pemulihan gagal, reboot, IP berubah, kuota, baterai/termal, fallback jaringan, tethering macet, APN/band guard; teruskan SMS ke Telegram; tes notifikasi; sakelar alert terpusat.
-- **Akses API & Dashboard** — server HTTP JSON lokal bertoken (`X-Token`), dashboard web, rate limit; endpoint status, config, log, stats, version, refresh, reboot, airplane-test, adbkey, APN, band. Detail di [docs/API.md](docs/API.md).
+- **Akses API & Dashboard** — server HTTP JSON lokal berpassword (`X-Password`, default `123456`), dashboard web, rate limit; ubah password via dashboard/APK dengan konfirmasi password lama, reset hanya via APK; endpoint status, config, log, stats, version, refresh, reboot, airplane-test, adbkey, APN, band. Detail di [docs/API.md](docs/API.md).
 - **Keamanan & Konflik** — blokir panggilan masuk, deteksi konflik script/modul Magisk/aplikasi/setting, backup + ambil alih, **AI Scan** (BYOK OpenAI-compatible) dengan validasi whitelist.
 - **Pembaruan Aplikasi (OTA)** — cek `update.json`, unduh via DownloadManager, verifikasi nama paket/versionCode/sertifikat, staging privat, lalu buka penginstal sistem.
 - **Backup & Config** — ekspor/impor konfigurasi JSON (dibatasi), editor JSON di Mode Teknis, reset ke pengaturan bawaan.
@@ -69,11 +69,11 @@ Launcher boot Magisk (`01-modem-agent.sh`) dapat dipasang dari **Doctor → Kesi
 
 Semua pengaturan dapat diubah dari UI **Pengaturan** atau file `filesDir/config.json` (ekspor/impor lewat menu Backup & Config; editor JSON tersedia di Mode Teknis). Kelompok field utama: `hosts`, `probeIntervalMs`, `probeTimeoutMs`, `failuresBeforeRefresh`, `airplaneMode`, `airplaneHoldMs`, `dataWaitMs`, `refreshAttempts`, `postRefreshBackoffMs`, `escalateReboot`, `rebootCooldownMs`, `rebootHour`, `quietHours*`, `lteGuardEnabled`, `ltePreferredMode`, `dataSimIndex`, `dataQuotaMb`, `dataAlertPct`, `apnGuard*`, `bandLock*`, `tether*`, `adbWatchdog`, `adbTcpPort`, `batteryLimit*`, `batteryAlert*`, `thermal*`, `powerSaverOnBoot`, `telegram*`, `smsForwardEnabled`, `httpApi*`, `aiBaseUrl`, `aiApiKey`, `aiModel`, `updateUrl`, `logMaxBytes`, `bootDelayMs`, `techMode`.
 
-Daftar lengkap field & perilakunya ada di [docs/FEATURES.md](docs/FEATURES.md). Token/API key disimpan di penyimpanan privat aplikasi dan tidak ditulis ke dalam repo.
+Daftar lengkap field & perilakunya ada di [docs/FEATURES.md](docs/FEATURES.md). Token/API key disimpan di penyimpanan privat aplikasi; password API disimpan sebagai hash + salt, dan tidak ditulis ke dalam repo.
 
 ## API & dashboard
 
-Server lokal aktif di `http://<ip-perangkat>:8080/` (bisa diubah dari menu **Akses API & Dashboard**). Semua endpoint selain `/health` memerlukan header `X-Token` (token dibuat otomatis; lihat Pengaturan atau menu API). Dashboard web tersedia di `/`. Ringkasan endpoint & rate limit ada di [docs/API.md](docs/API.md).
+Server lokal aktif di `http://<ip-perangkat>:8080/` (bisa diubah dari menu **Akses API & Dashboard**). Password default adalah `123456`; semua endpoint selain `GET /`, `/dashboard`, dan `/health` memerlukan header `X-Password` (ubah password via dashboard/APK dengan konfirmasi password lama, reset ke default hanya via APK). Dashboard web tersedia di `/`. Ringkasan endpoint & rate limit ada di [docs/API.md](docs/API.md).
 
 ## Struktur project
 

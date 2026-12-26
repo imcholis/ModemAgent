@@ -413,19 +413,10 @@ class MainActivity : AppCompatActivity() {
             ) { v -> saveConfig { it.copy(aiModel = v) } }
         }
         findViewById<View>(R.id.rowApiToken).setOnClickListener {
-            ManagerDialogs.choose(
-                this,
-                "Token API",
-                listOf("Salin token", "Buat ulang token"),
-                -1
-            ) { idx ->
-                if (idx == 0) {
-                    val token = ConfigStore.get().httpApiToken
-                    val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Token API", token))
-                    toast("Token disalin")
-                } else {
-                    confirmRegenToken()
+            PasswordDialogs.change(this) { ok ->
+                if (ok) {
+                    toast("Password API diubah")
+                    refreshStatus()
                 }
             }
         }
@@ -436,7 +427,12 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread { toast(if (ok) "Tes Telegram terkirim" else "Gagal mengirim — periksa token dan Chat ID") }
             }.start()
         }
-        findViewById<View>(R.id.btnSettingsRegenToken).setOnClickListener { confirmRegenToken() }
+        findViewById<View>(R.id.btnSettingsRegenToken).setOnClickListener {
+            PasswordDialogs.reset(this) { ok ->
+                toast(if (ok) "Password API dikembalikan ke 123456" else "Gagal reset password")
+                refreshStatus()
+            }
+        }
 
         // ---------------- Pengaturan: aplikasi ----------------
         swTechMode.setOnCheckedChangeListener { _, checked ->
@@ -514,7 +510,7 @@ class MainActivity : AppCompatActivity() {
             ManagerDialogs.confirm(
                 this,
                 "Kembalikan ke pengaturan bawaan?",
-                "Semua pengaturan fitur dikembalikan ke nilai awal. Token API akan dibuat ulang otomatis.",
+                "Semua pengaturan fitur dikembalikan ke nilai awal. Password API dikembalikan ke default 123456.",
                 "Kembalikan",
                 destructive = true
             ) {
@@ -534,21 +530,6 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.rowAboutUpdate).setOnClickListener {
             startActivity(Intent(this, UpdateManagerActivity::class.java))
-        }
-    }
-
-    private fun confirmRegenToken() {
-        ManagerDialogs.confirm(
-            this,
-            "Buat ulang Token API?",
-            "Token lama langsung tidak berlaku. Dashboard dan otomasi harus memakai token baru.",
-            "Buat Ulang",
-            destructive = true
-        ) {
-            if (saveConfigSilent { it.copy(httpApiToken = ConfigStore.randomToken()) }) {
-                toast("Token API baru dibuat")
-                refreshStatus()
-            }
         }
     }
 
@@ -1120,7 +1101,7 @@ class MainActivity : AppCompatActivity() {
         tvAiKeyValue.text = if (cfg.aiApiKey.isBlank()) "Belum diatur" else "Terisi"
         tvAiKeyValue.setTextColor(color(if (cfg.aiApiKey.isBlank()) R.color.muted else R.color.on_surface))
         tvAiModelValue.text = cfg.aiModel.ifBlank { "Belum diatur" }
-        tvApiTokenValue.text = if (cfg.httpApiToken.isBlank()) "Belum diatur" else "Terisi"
+        tvApiTokenValue.text = if (cfg.httpApiPasswordHash.isBlank()) "Belum diatur" else "Tersimpan"
         if (swTechMode.isChecked != cfg.techMode) {
             suppressTech = true
             swTechMode.isChecked = cfg.techMode

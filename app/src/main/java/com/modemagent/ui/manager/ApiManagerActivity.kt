@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import com.modemagent.core.AgentState
 import com.modemagent.core.ConfigStore
+import com.modemagent.ui.PasswordDialogs
 
 /** Manager Akses API & Dashboard lokal. */
 class ApiManagerActivity : BaseManagerActivity() {
@@ -48,16 +49,25 @@ class ApiManagerActivity : BaseManagerActivity() {
             )
         )
 
-        val token = card("Token API", "Semua akses API wajib menyertakan token ini. Token dan pembuatannya diatur di Pengaturan › Layanan & Kredensial.")
-        detailRow(token, "Token") {
-            val t = ConfigStore.get().httpApiToken
-            if (t.isBlank()) "Belum diatur" else "Tersimpan"
+        val password = card("Password API", "Semua akses API wajib menyertakan password ini lewat header X-Password. Default 123456; ubah dari sini atau dashboard.")
+        detailRow(password, "Status") {
+            val h = ConfigStore.get().httpApiPasswordHash
+            if (h.isBlank()) "Belum diatur" else "Tersimpan"
         }
+        detailRow(password, "Default") { "123456" }
         addButtonRow(
-            token,
+            password,
             listOf(
-                Triple("Salin Token", false) { copyText("Token API", ConfigStore.get().httpApiToken) },
-                Triple("Buka Pengaturan", false) { openSettings(credentials = true) }
+                Triple("Ubah Password", true) {
+                    PasswordDialogs.change(this) { ok ->
+                        if (ok) toast("Password API diubah")
+                    }
+                },
+                Triple("Reset Password", false) {
+                    PasswordDialogs.reset(this) { ok ->
+                        toast(if (ok) "Password API dikembalikan ke 123456" else "Gagal reset password")
+                    }
+                }
             )
         )
 
@@ -68,7 +78,7 @@ class ApiManagerActivity : BaseManagerActivity() {
                     "GET  /version\nGET  /stats\nGET  /config\nGET  /log\n" +
                     "GET  /apn\nGET  /band\n" +
                     "POST /refresh\nPOST /reboot\nPOST /airplane-test\n" +
-                    "POST /adbkey\nPOST /config\n" +
+                    "POST /adbkey\nPOST /config\nPOST /password\n" +
                     "POST /apn/save\nPOST /apn/delete\n" +
                     "POST /apn/select\nPOST /apn/restore\n" +
                     "POST /band/lock\nPOST /band/rat\nPOST /band/reset"

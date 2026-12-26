@@ -129,7 +129,7 @@ class AdbRemoteActivity : BaseManagerActivity() {
             }
         }
         if (techMode()) {
-            infoRow(key, "Alternatif lewat API", mono = true) { "POST /adbkey dengan header X-Token dan isi kunci publik satu baris" }
+            infoRow(key, "Alternatif lewat API", mono = true) { "POST /adbkey dengan header X-Password dan isi kunci publik satu baris" }
         }
 
         val scr = card("Kontrol Layar dari Laptop", "Jalankan perintah ini di laptop yang terhubung ke jaringan HP.")

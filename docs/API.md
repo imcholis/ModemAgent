@@ -1,9 +1,9 @@
 # HTTP API & Kontrol ADB
 
 ## HTTP API
-Default `http://<ip-modem>:8080/`. Sertakan header `X-Token: <httpApiToken>` (lihat Pengaturan › Layanan & Kredensial atau menu Akses API & Dashboard); token lewat query `?token=` ditolak. `GET /config` mengembalikan config tanpa secret (token/API key dihapus); `POST /config` tetap merge dengan nilai tersimpan. Server melayani maksimal 8 klien bersamaan dengan deadline total 10 detik untuk header/body, serta rate limit 240 request/menit per alamat IP (kelebihan dibalas `429`).
+Default `http://<ip-modem>:8080/` dengan password default **`123456`**. Semua endpoint selain `GET /`, `/dashboard`, dan `/health` memerlukan header `X-Password: <password>` (lihat Pengaturan › Layanan & Kredensial atau menu Akses API & Dashboard); password lewat query ditolak. Password disimpan sebagai hash PBKDF2-HMAC-SHA1 + salt di config, bukan plaintext. Ubah password lewat dashboard web atau APK (wajib konfirmasi password lama); `POST /password` menerima `{"oldPassword":"...","newPassword":"..."}` dan menolak password lama yang salah. Reset ke `123456` hanya tersedia di APK Android (tidak ada endpoint reset). `GET /config` dan `/status` mengembalikan config tanpa secret (hash password/API key dihapus); `POST /config` tetap merge dengan nilai tersimpan tetapi tidak dapat mengubah hash password. Server melayani maksimal 8 klien bersamaan dengan deadline total 10 detik untuk header/body, serta rate limit 240 request/menit per alamat IP (kelebihan dibalas `429`).
 - `GET /`, `/dashboard`, `/health`, `/status`, `/version`, `/stats`, `/config`, `/log`, `/apn`, `/band`
-- `POST /refresh`, `/reboot`, `/airplane-test`, `/adbkey`, `/config`, `/apn/save`, `/apn/delete`, `/apn/select`, `/apn/restore`, `/band/lock`, `/band/rat`, `/band/reset`
+- `POST /refresh`, `/reboot`, `/airplane-test`, `/adbkey`, `/config`, `/password`, `/apn/save`, `/apn/delete`, `/apn/select`, `/apn/restore`, `/band/lock`, `/band/rat`, `/band/reset`
 
 ## Kontrol ADB
 ```bash

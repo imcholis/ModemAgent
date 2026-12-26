@@ -7,7 +7,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
-import java.security.SecureRandom
 
 /** Loads, saves and validates [Config]. Single source of truth for the whole app. */
 object ConfigStore {
@@ -37,17 +36,17 @@ object ConfigStore {
             AgentLog.w("CFG", "config rusak, pakai default: ${t.message}")
             Config.DEFAULTS
         }
-        val withToken = ensureToken(loaded)
+        val withPassword = ensurePassword(loaded)
         synchronized(lock) {
-            current = withToken
-            if (!f.exists() || withToken != loaded) saveLocked()
+            current = withPassword
+            if (!f.exists() || withPassword != loaded) saveLocked()
         }
-        AgentLog.setMaxBytes(withToken.logMaxBytes)
-        return withToken
+        AgentLog.setMaxBytes(withPassword.logMaxBytes)
+        return withPassword
     }
 
     fun update(newConfig: Config): Config {
-        val sanitized = ensureToken(newConfig.sanitized())
+        val sanitized = ensurePassword(newConfig.sanitized())
         synchronized(lock) {
             current = sanitized
             saveLocked()
@@ -140,14 +139,7 @@ object ConfigStore {
         }
     }
 
-    private fun ensureToken(c: Config): Config =
-        if (c.httpApiToken.length < Config.MIN_TOKEN_LEN) c.copy(httpApiToken = randomToken()) else c
-
-    fun randomToken(len: Int = 24): String {
-        val alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        val rnd = SecureRandom()
-        val sb = StringBuilder(len)
-        repeat(len) { sb.append(alphabet[rnd.nextInt(alphabet.length)]) }
-        return sb.toString()
-    }
+    private fun ensurePassword(c: Config): Config =
+        if (c.httpApiPasswordHash.isNotEmpty() && PasswordAuth.isValidHash(c.httpApiPasswordHash)) c
+        else c.copy(httpApiPasswordHash = PasswordAuth.createHash(PasswordAuth.DEFAULT_PASSWORD))
 }

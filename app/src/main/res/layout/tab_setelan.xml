@@ -362,7 +362,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Token API"
+                            android:text="Password API"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -417,7 +417,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="Buat Ulang" />
+                        android:text="Reset Password" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

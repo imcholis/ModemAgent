@@ -50,7 +50,7 @@ class UiRenderSmokeTest {
     fun setUp() {
         val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
         ConfigStore.init(ctx)
-        ConfigStore.update(Config.DEFAULTS.copy(httpApiToken = "smoke-token", telegramBotToken = "123:abc", telegramChatId = "42"))
+        ConfigStore.update(Config.DEFAULTS.copy(telegramBotToken = "123:abc", telegramChatId = "42"))
     }
 
     private fun idle(ms: Long = 100L) {
@@ -172,7 +172,6 @@ class UiRenderSmokeTest {
     fun techModeScreensRenderAt360dp() {
         ConfigStore.update(
             Config.DEFAULTS.copy(
-                httpApiToken = "smoke-token",
                 techMode = true,
                 bandLockEnabled = true,
                 bandLockBands = "3,8,40",

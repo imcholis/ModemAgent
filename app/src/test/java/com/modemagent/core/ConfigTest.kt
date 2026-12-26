@@ -40,7 +40,7 @@ class ConfigTest {
             failuresBeforeRefresh = 3,
             batteryLowPct = 45,
             telegramBotToken = "tok",
-            httpApiToken = "secret"
+            httpApiPasswordHash = PasswordAuth.createHash("secret", iterations = 1_000)
         )
         assertEquals(c, Config.fromJson(c.toJson(), Config.DEFAULTS))
     }
@@ -64,12 +64,16 @@ class ConfigTest {
 
     @Test
     fun publicJsonHidesSecrets() {
-        val c = Config.DEFAULTS.copy(httpApiToken = "a", telegramBotToken = "b", telegramChatId = "c")
+        val c = Config.DEFAULTS.copy(
+            httpApiPasswordHash = PasswordAuth.createHash("secret", iterations = 1_000),
+            telegramBotToken = "b",
+            telegramChatId = "c"
+        )
         val pub = c.toPublicJson()
-        assertFalse(pub.has("httpApiToken"))
+        assertFalse(pub.has("httpApiPasswordHash"))
         assertFalse(pub.has("telegramBotToken"))
         assertFalse(pub.has("telegramChatId"))
-        assertTrue(c.toJson().has("httpApiToken"))
+        assertTrue(c.toJson().has("httpApiPasswordHash"))
     }
 
     @Test

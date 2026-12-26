@@ -5,6 +5,7 @@ import com.modemagent.core.AgentLog
 import com.modemagent.core.AgentState
 import com.modemagent.core.Config
 import com.modemagent.core.ConfigStore
+import com.modemagent.core.PasswordAuth
 import com.modemagent.core.Stats
 import org.json.JSONArray
 import org.json.JSONObject
@@ -24,12 +25,13 @@ import java.util.concurrent.Semaphore
  *   GET  /status   -> AgentState + public config + last 20 log lines
  *   POST /refresh  -> queue a manual refresh (202)
  *   GET  /config   -> config tanpa secret (auth)
- *   POST /config   -> merge + validate + save config
+ *   POST /config   -> merge + validate + save config (tanpa password hash)
+ *   POST /password -> ubah password API (wajib password lama)
  *   GET  /log?lines=100
  *   GET  /health   -> {"ok":true} (no auth)
  *
- * Every route except /health requires the token via `X-Token` header (query token tidak
- * didukung agar token tidak tercatat di URL/log/proxy).
+ * Setiap route selain /health memerlukan password via header `X-Password` (password
+ * lewat query tidak didukung agar tidak tercatat di URL/log/proxy).
  */
 object HttpRouter {
     data class Req(
@@ -79,16 +81,9 @@ object HttpRouter {
         s
     }
 
-    /** Constant-time comparison so the token cannot be probed by timing. */
-    fun tokenMatches(expected: String, provided: String): Boolean {
-        if (expected.isEmpty() || provided.isEmpty()) return false
-        val a = expected.toByteArray(Charsets.UTF_8)
-        val b = provided.toByteArray(Charsets.UTF_8)
-        if (a.size != b.size) return false
-        var diff = 0
-        for (i in a.indices) diff = diff or (a[i].toInt() xor b[i].toInt())
-        return diff == 0
-    }
+    /** Verifikasi password terhadap hash tersimpan (constant-time di dalam PasswordAuth). */
+    fun passwordMatches(expectedHash: String, provided: String): Boolean =
+        PasswordAuth.verifyHash(expectedHash, provided)
 
     private const val PUBKEY_PATTERN =
         "^(ssh-(rsa|dss|ed25519)|ecdsa-sha2-nistp(256|384|521))\\s+[A-Za-z0-9+/=]{32,}\\s*[^\\r\\n]{0,120}$"
@@ -101,7 +96,7 @@ object HttpRouter {
 
     fun route(
         req: Req,
-        expectedToken: String,
+        expectedPasswordHash: String,
         status: () -> JSONObject,
         config: () -> Config,
         onRefresh: () -> Unit,
@@ -119,13 +114,13 @@ object HttpRouter {
             Resp(503, JSONObject().put("ok", false).put("error", "Band manager tidak tersedia").toString())
         }
     ): Resp {
-        // The dashboard is a static HTML page; it asks the user for the token client-side.
+        // The dashboard is a static HTML page; it asks the user for the password client-side.
         if (req.method == "GET" && (req.path == "/" || req.path == "/dashboard")) {
             return Resp(200, dashboardHtml(), "text/html; charset=utf-8")
         }
         if (req.path == "/health") return Resp(200, "{\"ok\":true}")
-        val token = req.headers["x-token"] ?: ""
-        if (!tokenMatches(expectedToken, token)) return Resp(401, err("unauthorized"))
+        val password = req.headers["x-password"] ?: ""
+        if (!passwordMatches(expectedPasswordHash, password)) return Resp(401, err("unauthorized"))
         return when {
             req.method == "GET" && req.path == "/status" -> {
                 val o = status()
@@ -143,13 +138,37 @@ object HttpRouter {
             req.method == "POST" && req.path == "/config" -> {
                 try {
                     val body = JSONObject(req.body)
+                    // Password hanya bisa diubah lewat POST /password (dengan konfirmasi password lama).
+                    body.remove("httpApiPasswordHash")
                     val merged = Config.fromJson(body, config()).sanitized()
                     val errors = merged.validate()
                     if (errors.isNotEmpty()) {
                         Resp(400, err("invalid config: ${errors.joinToString("; ")}"))
                     } else {
                         val saved = onSaveConfig(merged)
-                        Resp(200, JSONObject().put("ok", true).put("config", saved.toJson()).toString())
+                        Resp(200, JSONObject().put("ok", true).put("config", saved.toPublicJson()).toString())
+                    }
+                } catch (t: Throwable) {
+                    Resp(400, err("invalid json: ${t.message}"))
+                }
+            }
+            req.method == "POST" && req.path == "/password" -> {
+                try {
+                    val body = JSONObject(req.body)
+                    val oldPassword = body.optString("oldPassword", "")
+                    val newPassword = body.optString("newPassword", "")
+                    if (!passwordMatches(expectedPasswordHash, oldPassword)) {
+                        Resp(403, err("password lama salah"))
+                    } else {
+                        val invalid = PasswordAuth.validateNewPassword(newPassword)
+                        when {
+                            invalid != null -> Resp(400, err(invalid))
+                            newPassword == oldPassword -> Resp(400, err("password baru tidak boleh sama dengan password lama"))
+                            else -> {
+                                onSaveConfig(config().copy(httpApiPasswordHash = PasswordAuth.createHash(newPassword)))
+                                Resp(200, "{\"ok\":true}")
+                            }
+                        }
                     }
                 } catch (t: Throwable) {
                     Resp(400, err("invalid json: ${t.message}"))
@@ -200,7 +219,7 @@ object HttpRouter {
                 val body = if (req.body.isBlank()) JSONObject() else parseApnBody(req.body)
                 if (body == null) Resp(400, err("invalid json")) else onBand("reset", body)
             }
-            req.path == "/status" || req.path == "/refresh" || req.path == "/config" || req.path == "/log" ||
+            req.path == "/status" || req.path == "/refresh" || req.path == "/config" || req.path == "/password" || req.path == "/log" ||
                 req.path == "/adbkey" || req.path == "/version" || req.path == "/stats" ||
                 req.path == "/reboot" || req.path == "/airplane-test" ||
                 req.path == "/apn" || req.path == "/apn/save" || req.path == "/apn/delete" ||
@@ -219,7 +238,7 @@ object HttpRouter {
         }
     }
 
-    /** Self-contained status dashboard served at GET /. Token is entered client-side and kept in localStorage. */
+    /** Self-contained status dashboard served at GET /. Password is entered client-side and kept in localStorage. */
     private fun dashboardHtml(): String = """<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Modem Agent</title>
@@ -246,13 +265,31 @@ pre{white-space:pre-wrap;font-size:12px;color:#9aa4b2;margin:8px 0 0;max-height:
 <button class="sec" onclick="post('reboot')">Reboot</button></div>
 <div class="card"><b style="font-size:13px">APN</b><div class="muted" id="apnin" style="margin-top:6px">—</div><div id="apnlist"></div></div>
 <div class="card"><b style="font-size:13px">Jaringan &amp; Band</b><div class="muted" id="bandin" style="margin-top:6px">—</div><div id="bandbtns"></div></div>
-<div class="card"><b style="font-size:13px">Token API</b><input id="tok" placeholder="httpApiToken" onchange="saveTok()"><pre id="msg"></pre></div>
+<div class="card"><b style="font-size:13px">Password API</b><input id="pwd" type="password" placeholder="Password API (default 123456)" onchange="savePwd()"><div class="muted">Default: 123456 · reset hanya dari APK Android</div><pre id="msg"></pre></div>
+<div class="card"><b style="font-size:13px">Ubah Password API</b>
+<input id="pwdOld" type="password" placeholder="Password lama">
+<input id="pwdNew" type="password" placeholder="Password baru (min 6 karakter)">
+<input id="pwdConfirm" type="password" placeholder="Konfirmasi password baru">
+<button onclick="changePwd()">Ubah Password</button><div class="muted" id="pwdMsg" style="margin-top:6px"></div></div>
 <div class="card"><b style="font-size:13px">Aktivitas (20 terakhir)</b><pre id="log">—</pre></div>
 </div><script>
-var T=localStorage.getItem('modemagent_token')||'';
+var T=localStorage.getItem('modemagent_password')||'';
+try{localStorage.removeItem('modemagent_token');}catch(e){}
 var tick=0;
-function saveTok(){T=document.getElementById('tok').value.trim();localStorage.setItem('modemagent_token',T);tick=0;loadVersion();load();}
-function api(path,opt){var o=opt||{};o.headers=o.headers||{};o.headers['X-Token']=T;return fetch(path,o).then(function(r){return r.json();});}
+function savePwd(){T=document.getElementById('pwd').value;localStorage.setItem('modemagent_password',T);tick=0;loadVersion();load();}
+function api(path,opt){var o=opt||{};o.headers=o.headers||{};o.headers['X-Password']=T;return fetch(path,o).then(function(r){if(r.status===401)throw new Error('Password salah / unauthorized');return r.json();});}
+function changePwd(){
+ var o=document.getElementById('pwdOld').value,n=document.getElementById('pwdNew').value,c=document.getElementById('pwdConfirm').value,m=document.getElementById('pwdMsg');
+ m.textContent='';
+ if(n.length<6){m.textContent='Password baru minimal 6 karakter';return;}
+ if(n!==c){m.textContent='Konfirmasi password tidak sama';return;}
+ fetch('/password',{method:'POST',headers:{'X-Password':o,'Content-Type':'application/json'},body:JSON.stringify({oldPassword:o,newPassword:n})})
+  .then(function(r){return r.json().then(function(j){return {status:r.status,j:j};});})
+  .then(function(x){
+   if(x.j&&x.j.ok){T=n;localStorage.setItem('modemagent_password',T);document.getElementById('pwd').value=T;document.getElementById('pwdOld').value='';document.getElementById('pwdNew').value='';document.getElementById('pwdConfirm').value='';m.textContent='Password berhasil diubah';tick=0;loadVersion();load();}
+   else{m.textContent=(x.j&&x.j.error)||('Gagal ('+x.status+')');}
+  }).catch(function(e){m.textContent='Gagal: '+e;});
+}
 function post(p){
  if(p==='reboot'&&!confirm('Reboot HP sekarang?'))return;
  api('/'+p,{method:'POST'}).then(function(r){show(JSON.stringify(r));}).catch(function(e){show('ERR '+e);});
@@ -314,7 +351,7 @@ function load(){
  if(tick%3===0){loadApn();loadBand();}
  tick++;
 }
-document.getElementById('tok').value=T;if(T){loadVersion();load();}setInterval(load,5000);
+document.getElementById('pwd').value=T;if(T){loadVersion();load();}setInterval(load,5000);
 </script></body></html>"""
 
     private fun err(msg: String): String =
@@ -469,7 +506,7 @@ class HttpApi(
                 }
                 val resp = HttpRouter.route(
                     req = req,
-                    expectedToken = ConfigStore.get().httpApiToken,
+                    expectedPasswordHash = ConfigStore.get().httpApiPasswordHash,
                     status = { AgentState.snapshot().put("stats", Stats.snapshot()) },
                     config = { ConfigStore.get() },
                     onRefresh = { onRefresh() },
