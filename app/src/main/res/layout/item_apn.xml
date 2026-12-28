@@ -8,7 +8,7 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="14dp"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/outline"
     app:strokeWidth="1dp">
@@ -23,7 +23,7 @@
             android:id="@+id/tvApnName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="—"
+            android:text="@string/common_dash"
             android:textColor="@color/on_surface"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:fontFamily="monospace"
-            android:text="—"
+            android:text="@string/common_dash"
             android:textColor="@color/muted"
             android:textSize="12sp" />
 

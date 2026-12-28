@@ -22,7 +22,7 @@
             android:id="@+id/ivLogo"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:contentDescription="Logo Modem Agent"
+            android:contentDescription="@string/activity_main_iv_logo"
             android:src="@drawable/ic_logo_round" />
 
         <LinearLayout
@@ -35,7 +35,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Modem Agent"
+                android:text="@string/app_name"
                 android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -60,7 +60,7 @@
                     android:layout_marginStart="6dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Memuat…"
+                    android:text="@string/common_loading"
                     android:textColor="@color/muted"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -70,7 +70,7 @@
             android:id="@+id/swEnabled"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="Aktifkan agent"
+            android:contentDescription="@string/activity_main_sw_enabled"
             android:minWidth="48dp"
             android:minHeight="48dp" />
     </LinearLayout>

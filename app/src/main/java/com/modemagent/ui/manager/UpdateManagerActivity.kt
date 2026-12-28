@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import android.content.Intent
 import android.net.Uri
@@ -78,7 +79,7 @@ class UpdateManagerActivity : BaseManagerActivity() {
         }
     }
 
-    override fun title(): String = "Pembaruan Aplikasi"
+    override fun title(): String = Copy.APP_UPDATE
 
     override fun subtitle(): String = "Cek versi terbaru dan pembaruan"
 
@@ -87,9 +88,9 @@ class UpdateManagerActivity : BaseManagerActivity() {
         detailRow(info, "Versi Terpasang") { Updater.currentVersionName() }
         if (techMode()) {
             detailRow(info, "Kode Versi") { Updater.currentVersionCode().toString() }
-            row(info, "Alamat Pembaruan", "Ketuk untuk mengubah alamat", { ConfigStore.get().updateUrl.ifBlank { "Belum diatur" } }) {
+            row(info, "URL Update", "Ketuk untuk mengubah URL", { ConfigStore.get().updateUrl.ifBlank { "Belum diatur" } }) {
                 editDialog(
-                    title = "Alamat Pembaruan",
+                    title = "URL Update",
                     initial = ConfigStore.get().updateUrl,
                     hint = "https://.../update.json",
                     inputType = InputType.TYPE_CLASS_TEXT,
@@ -126,7 +127,7 @@ class UpdateManagerActivity : BaseManagerActivity() {
     private fun checkUpdate() {
         val url = ConfigStore.get().updateUrl.trim()
         if (url.isBlank()) {
-            updateResult = "Alamat pembaruan kosong."
+            updateResult = "URL update kosong."
             return
         }
         updateResult = "Memeriksa pembaruan…"
@@ -151,11 +152,11 @@ class UpdateManagerActivity : BaseManagerActivity() {
         var url = lastUpdateUrl
         if (url.isBlank()) url = ConfigStore.get().updateUrl.trim()
         if (url.isBlank()) {
-            toast("Alamat pembaruan kosong")
+            toast("URL update kosong")
             return
         }
         if (!ApkInstall.isHttpUrl(url)) {
-            toast("Alamat rilis tidak valid")
+            toast("URL rilis tidak valid")
             return
         }
         try {

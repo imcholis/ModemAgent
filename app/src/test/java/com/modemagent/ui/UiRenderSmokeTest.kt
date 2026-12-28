@@ -133,25 +133,25 @@ class UiRenderSmokeTest {
         mainController.pause().stop().destroy()
 
         val managers: List<Pair<String, Class<out AppCompatActivity>>> = listOf(
-            "Modem & Pemulihan" to ConnectionManagerActivity::class.java,
+            "Auto Recovery" to ConnectionManagerActivity::class.java,
             "Jaringan & Sinyal" to NetworkSignalActivity::class.java,
-            "Kunci Band LTE" to BandLockActivity::class.java,
+            "Lock Band LTE" to BandLockActivity::class.java,
             "Sharing USB" to TetheringManagerActivity::class.java,
             "ADB & Remote" to AdbRemoteActivity::class.java,
             "Baterai & Suhu" to PowerManagerActivity::class.java,
-            "Akses API & Dashboard" to ApiManagerActivity::class.java,
+            "HTTP API & Dashboard" to ApiManagerActivity::class.java,
             "Notifikasi" to NotificationManagerActivity::class.java,
             "Keamanan & Konflik" to SecurityManagerActivity::class.java,
             "Pembaruan Aplikasi" to UpdateManagerActivity::class.java,
-            "Cek Kesehatan Perangkat" to DoctorActivity::class.java
+            "Doctor" to DoctorActivity::class.java
         )
         for ((name, cls) in managers) {
             val c = Robolectric.buildActivity(cls)
             val a = c.setup().get()
             render(a, name)
             if (cls == ConnectionManagerActivity::class.java) {
-                val row = findClickableByText(a.window.decorView, "Server Pemeriksaan")
-                assertNotNull("Server Pemeriksaan row", row)
+                val row = findClickableByText(a.window.decorView, "Host Probe")
+                assertNotNull("Host Probe row", row)
                 row!!.performClick()
                 renderDialog(a, "Edit manager")
             }
@@ -186,7 +186,7 @@ class UiRenderSmokeTest {
         mainController.pause().stop().destroy()
 
         for ((name, cls) in listOf(
-            "Kunci Band teknis" to BandLockActivity::class.java,
+            "Lock Band LTE teknis" to BandLockActivity::class.java,
             "Akses API teknis" to ApiManagerActivity::class.java,
             "Pembaruan teknis" to UpdateManagerActivity::class.java,
             "Cek Kesehatan teknis" to DoctorActivity::class.java

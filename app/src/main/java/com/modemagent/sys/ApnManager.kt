@@ -291,9 +291,9 @@ object ApnManager {
 
     // --------------------------------------------------------------- mutations
 
-    /** Error yang memblokir mutasi APN bila cadangan gagal dibuat; null bila aman lanjut. */
+    /** Error yang memblokir mutasi APN bila backup gagal dibuat; null bila aman lanjut. */
     internal fun backupBlocked(backupOk: Boolean): String? =
-        if (backupOk) null else "Gagal membuat cadangan APN; perubahan dibatalkan"
+        if (backupOk) null else "Gagal membuat backup APN; perubahan dibatalkan"
 
     fun save(context: Context, input: Apn): ApnOpResult = synchronized(lock) {
         if (!Shell.isRoot()) return ApnOpResult(false, error = "Butuh akses root untuk mengubah APN")
@@ -402,13 +402,13 @@ object ApnManager {
 
     fun restoreBackup(context: Context): ApnOpResult = synchronized(lock) {
         if (!Shell.isRoot()) return ApnOpResult(false, error = "Butuh root untuk restore APN")
-        val data = readBackupFile(context) ?: return ApnOpResult(false, error = "Cadangan APN belum ada")
+        val data = readBackupFile(context) ?: return ApnOpResult(false, error = "Backup APN belum ada")
         val snap = snapshot(context, true)
         val curNumeric = snap.numeric
         if (data.numeric.isNotBlank() && curNumeric.isNotBlank() && data.numeric != curNumeric) {
-            return ApnOpResult(false, error = "Cadangan untuk SIM ${data.numeric}, sedangkan SIM aktif $curNumeric")
+            return ApnOpResult(false, error = "Backup untuk SIM ${data.numeric}, sedangkan SIM aktif $curNumeric")
         }
-        if (data.apns.isEmpty()) return ApnOpResult(false, error = "Cadangan APN kosong")
+        if (data.apns.isEmpty()) return ApnOpResult(false, error = "Backup APN kosong")
         writeBackup(
             context,
             ApnBackupData(System.currentTimeMillis(), snap.numeric, snap.preferredId, snap.apns),

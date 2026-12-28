@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import android.content.Intent
 import android.net.Uri
@@ -6,9 +7,9 @@ import com.modemagent.core.AgentState
 import com.modemagent.core.ConfigStore
 import com.modemagent.ui.PasswordDialogs
 
-/** Manager Akses API & Dashboard lokal. */
+/** Manager HTTP API & Dashboard Web lokal. */
 class ApiManagerActivity : BaseManagerActivity() {
-    override fun title(): String = "Akses API & Dashboard"
+    override fun title(): String = Copy.HTTP_API_DASHBOARD
 
     override fun subtitle(): String {
         val cfg = ConfigStore.get()
@@ -23,12 +24,12 @@ class ApiManagerActivity : BaseManagerActivity() {
 
     override fun buildContent() {
         val c = ConfigStore.get()
-        val api = card("Server API Lokal")
-        switchSave(api, "Aktifkan Server API Lokal", "Server lokal untuk dashboard dan otomasi di jaringan yang sama", c.httpApiEnabled) { cfg, on ->
+        val api = card("HTTP API Lokal")
+        switchSave(api, "Aktifkan HTTP API", "Server untuk Dashboard Web dan otomasi di jaringan yang sama", c.httpApiEnabled) { cfg, on ->
             cfg.copy(httpApiEnabled = on)
         }
         row(api, "Port", "Port server untuk dashboard dan API", { ConfigStore.get().httpApiPort.toString() }) {
-            intDialog("Port Server API", ConfigStore.get().httpApiPort, 1024..65_535) { n ->
+            intDialog("Port HTTP API", ConfigStore.get().httpApiPort, 1024..65_535) { n ->
                 saveConfig { it.copy(httpApiPort = n) }
             }
         }
@@ -49,7 +50,7 @@ class ApiManagerActivity : BaseManagerActivity() {
             )
         )
 
-        val password = card("Password API", "Semua akses API wajib menyertakan password ini lewat header X-Password. Default 123456; ubah dari sini atau dashboard.")
+        val password = card("Password API", "Wajib di header X-Password. Default 123456; ubah di sini atau Dashboard Web.")
         detailRow(password, "Status") {
             val h = ConfigStore.get().httpApiPasswordHash
             if (h.isBlank()) "Belum diatur" else "Tersimpan"
@@ -71,7 +72,7 @@ class ApiManagerActivity : BaseManagerActivity() {
             )
         )
 
-        val ep = card("Daftar Alamat API")
+        val ep = card("Daftar Endpoint")
         if (techMode()) {
             infoRow(ep, "Daftar Endpoint", mono = true) {
                 "GET  /\nGET  /dashboard\nGET  /health\nGET  /status\n" +
@@ -84,7 +85,7 @@ class ApiManagerActivity : BaseManagerActivity() {
                     "POST /band/lock\nPOST /band/rat\nPOST /band/reset"
             }
         } else {
-            row(ep, "Daftar Alamat API", "Aktifkan Mode Teknis untuk melihat daftar alamat API", { "Buka" }, accentValue = true) {
+            row(ep, "Daftar Endpoint", "Aktifkan Mode Teknis untuk melihat daftar endpoint", { "Buka" }, accentValue = true) {
                 openSettings()
             }
         }

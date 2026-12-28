@@ -143,7 +143,7 @@ class ApnActivity : AppCompatActivity() {
                 suppressGuard = false
             } else {
                 ConfigStore.update(next)
-                toast(if (checked) "Pulihkan APN Otomatis aktif" else "Pulihkan APN Otomatis nonaktif")
+                toast(if (checked) "Lock APN aktif" else "Lock APN nonaktif")
             }
         }
     }
@@ -196,7 +196,7 @@ class ApnActivity : AppCompatActivity() {
         val target = if (cfg.apnGuardName.isBlank() && cfg.apnGuardApn.isBlank()) "target belum diatur"
         else "${cfg.apnGuardName.ifBlank { "-" }} (${cfg.apnGuardApn.ifBlank { "-" }})"
         tvGuardSummary.text = "${if (cfg.apnGuardEnabled) "Aktif" else "Nonaktif"} · $target"
-        tvBackupSummary.text = if (snap.backupAt > 0) "${snap.backupCount} APN · ${timeAgo(snap.backupAt)}" else "Belum ada cadangan"
+        tvBackupSummary.text = if (snap.backupAt > 0) "${snap.backupCount} APN · ${timeAgo(snap.backupAt)}" else "Belum ada backup"
 
         if (cfg.techMode) {
             tvApnTech.visibility = android.view.View.VISIBLE
@@ -270,7 +270,7 @@ class ApnActivity : AppCompatActivity() {
             showInfoDialog(apn)
             return
         }
-        val actions = arrayOf("Pilih & Terapkan", "Ubah", "Hapus", "Jadikan Target Pemulihan Otomatis", "Lihat Detail")
+        val actions = arrayOf("Pilih & Terapkan", "Ubah", "Hapus", "Jadikan Target Lock APN", "Lihat Detail")
         MaterialAlertDialogBuilder(this)
             .setTitle(apn.name.ifBlank { "(tanpa nama)" })
             .setItems(actions) { _, which ->
@@ -299,7 +299,7 @@ class ApnActivity : AppCompatActivity() {
     private fun confirmDelete(apn: Apn) {
         MaterialAlertDialogBuilder(this)
             .setTitle("Hapus APN?")
-            .setMessage("Hapus '${apn.name}' (${apn.apn})? Cadangan otomatis dibuat sebelum menghapus.")
+            .setMessage("Hapus '${apn.name}' (${apn.apn})? Backup otomatis dibuat sebelum menghapus.")
             .setNegativeButton("Batal", null)
             .setPositiveButton("Hapus") { _, _ ->
                 runOp("Menghapus APN…") { ApnManager.delete(this, apn.id) }
@@ -310,7 +310,7 @@ class ApnActivity : AppCompatActivity() {
     private fun setGuardTarget(apn: Apn) {
         try {
             ApnManager.setGuardTarget(this, apn)
-            toast("Target pemulihan otomatis disimpan: ${apn.name}")
+            toast("Target Lock APN disimpan: ${apn.name}")
             load()
         } catch (t: Throwable) {
             toast("Gagal menyimpan target: ${t.message}")
@@ -441,23 +441,23 @@ class ApnActivity : AppCompatActivity() {
     }
 
     private fun confirmOrRunBackup() {
-        runOp("Membuat cadangan APN…") {
-            if (ApnManager.backupNow(this)) ApnOpResult(true, message = "Cadangan APN dibuat")
-            else ApnOpResult(false, error = "Gagal membuat cadangan (daftar APN kosong atau tidak terbaca)")
+        runOp("Membuat backup APN…") {
+            if (ApnManager.backupNow(this)) ApnOpResult(true, message = "Backup APN dibuat")
+            else ApnOpResult(false, error = "Gagal membuat backup (daftar APN kosong atau tidak terbaca)")
         }
     }
 
     private fun confirmRestore() {
         if (!snapshot.rootAvailable) {
-            toast("Butuh akses root untuk memulihkan APN")
+            toast("Butuh akses root untuk restore APN")
             return
         }
         MaterialAlertDialogBuilder(this)
-            .setTitle("Pulihkan cadangan APN?")
-            .setMessage("APN yang hilang dari cadangan akan ditambahkan (tidak menimpa yang sudah ada) dan APN utama dipilih ulang. Cadangan saat ini disimpan ke ${com.modemagent.core.ApnBackup.PREV_FILE_NAME}.")
+            .setTitle("Restore backup APN?")
+            .setMessage("APN yang hilang dari backup ditambahkan (tidak menimpa yang ada), APN utama dipilih ulang. Backup sekarang disimpan ke ${com.modemagent.core.ApnBackup.PREV_FILE_NAME}.")
             .setNegativeButton("Batal", null)
-            .setPositiveButton("Pulihkan") { _, _ ->
-                runOp("Memulihkan cadangan…") { ApnManager.restoreBackup(this) }
+            .setPositiveButton("Restore") { _, _ ->
+                runOp("Restore backup…") { ApnManager.restoreBackup(this) }
             }
             .showOverlay()
     }
@@ -481,18 +481,18 @@ class ApnActivity : AppCompatActivity() {
     }
 
     private fun importBackupFrom(uri: Uri) {
-        tvStatus.text = "Mengimpor cadangan…"
+        tvStatus.text = "Mengimpor backup…"
         try {
             io.execute {
                 val err = try {
                     val stream = contentResolver.openInputStream(uri)
                     val text = stream?.use { ConfigStore.readTextBounded(it, ApnBackup.MAX_BACKUP_BYTES) }
                     if (text == null) {
-                        "File cadangan APN tidak bisa dibaca atau terlalu besar (maks ${ApnBackup.MAX_BACKUP_BYTES / 1024} KB)"
+                        "File backup APN tidak bisa dibaca atau terlalu besar (maks ${ApnBackup.MAX_BACKUP_BYTES / 1024} KB)"
                     } else if (ApnManager.importBackup(this, text)) {
                         null
                     } else {
-                        "File cadangan APN tidak valid"
+                        "File backup APN tidak valid"
                     }
                 } catch (t: Throwable) {
                     "Gagal impor: ${t.message}"
@@ -500,7 +500,7 @@ class ApnActivity : AppCompatActivity() {
                 main.post {
                     if (isFinishing || isDestroyed) return@post
                     if (err == null) {
-                        toast("Cadangan diimpor — tekan Pulihkan untuk menerapkan")
+                        toast("Backup diimpor — tekan Restore untuk menerapkan")
                         load()
                     } else {
                         toast(err)
@@ -515,7 +515,7 @@ class ApnActivity : AppCompatActivity() {
     }
 
     private fun exportBackupTo(uri: Uri) {
-        tvStatus.text = "Mengekspor cadangan…"
+        tvStatus.text = "Mengekspor backup…"
         try {
             io.execute {
                 val err = try {
@@ -529,7 +529,7 @@ class ApnActivity : AppCompatActivity() {
                 main.post {
                     if (isFinishing || isDestroyed) return@post
                     if (err == null) {
-                        toast("Cadangan APN diekspor ke file")
+                        toast("Backup APN diekspor ke file")
                         load()
                     } else {
                         toast(err)
@@ -606,7 +606,7 @@ class ApnActivity : AppCompatActivity() {
             val badges = ArrayList<String>()
             if (a.preferred) badges.add("Utama")
             if (a.current) badges.add("Aktif")
-            if (guardEnabled && a.matchesTarget(guardTarget)) badges.add("Target Pemulihan")
+            if (guardEnabled && a.matchesTarget(guardTarget)) badges.add("Target Lock APN")
             if (!a.carrierEnabled) badges.add("Nonaktif")
             holder.badges.text = badges.joinToString(" · ")
             holder.badges.visibility = if (badges.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE

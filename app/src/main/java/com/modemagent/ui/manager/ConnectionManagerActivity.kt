@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import android.text.InputType
 import com.modemagent.core.AgentService
@@ -16,7 +17,7 @@ class ConnectionManagerActivity : BaseManagerActivity() {
     private var btnStartAgent: MaterialButton? = null
     private var btnStopAgent: MaterialButton? = null
 
-    override fun title(): String = "Modem & Pemulihan"
+    override fun title(): String = Copy.AUTO_RECOVERY
 
     override fun subtitle(): String {
         val st = AgentState
@@ -47,7 +48,7 @@ class ConnectionManagerActivity : BaseManagerActivity() {
             }
             "$net · ${phaseLabel(st.phase)}"
         }
-        detailRow(status, "Server Pemeriksaan") {
+        detailRow(status, "Host Probe") {
             if (techMode()) AgentState.lastProbeHost.ifBlank { "Belum ada" }
             else "${ConfigStore.get().hosts.size} alamat"
         }
@@ -101,7 +102,7 @@ class ConnectionManagerActivity : BaseManagerActivity() {
 
         val presets = card(
             "Mode Pemulihan",
-            "Pilih seberapa cepat koneksi dipulihkan. Nilai detail tetap bisa diubah manual di bawah."
+            "Pilih kecepatan pemulihan. Detail tetap bisa diubah manual."
         )
         for (p in listOf(Preset.STABIL, Preset.AGRESIF, Preset.HEMAT)) {
             row(presets, "Mode ${p.label}", p.description, { if (presetActive(ConfigStore.get(), p)) "Aktif" else "" }, accentValue = true) {
@@ -116,12 +117,12 @@ class ConnectionManagerActivity : BaseManagerActivity() {
         }
 
         val probe = card("Cek Koneksi & Waktu Tunggu")
-        row(probe, "Server Pemeriksaan", "Pisahkan beberapa alamat dengan koma", {
+        row(probe, "Host Probe", "Pisahkan beberapa alamat dengan koma", {
             val hosts = ConfigStore.get().hosts
             "${hosts.size} alamat"
         }) {
             editDialog(
-                title = "Server Pemeriksaan",
+                title = "Host Probe",
                 initial = ConfigStore.get().hosts.joinToString(", "),
                 hint = "104.18.1.198, 1.1.1.1",
                 validator = { v ->
@@ -180,7 +181,7 @@ class ConnectionManagerActivity : BaseManagerActivity() {
             }
         }
 
-        val airplane = card("Auto Mode Pesawat", "Menyalakan Mode Pesawat sebentar agar modem mencari jaringan baru saat koneksi bermasalah.")
+        val airplane = card("Auto Mode Pesawat", "Mode Pesawat sebentar agar modem mencari jaringan baru.")
         row(
             airplane,
             "Versi Auto Mode Pesawat",
@@ -207,27 +208,27 @@ class ConnectionManagerActivity : BaseManagerActivity() {
             }
         }
 
-        val sched = card("Mulai Ulang & Jam Tenang")
-        switchSave(sched, "Mulai Ulang Otomatis Harian", "Mulai ulang sesuai jadwal di bawah", c.autoReboot) { cfg, on ->
+        val sched = card("Auto Reboot & Jam Tenang")
+        switchSave(sched, "Auto Reboot Harian", "Mulai ulang sesuai jadwal", c.autoReboot) { cfg, on ->
             cfg.copy(autoReboot = on)
         }
-        row(sched, "Jadwal Mulai Ulang", "Jam mulai ulang harian", {
+        row(sched, "Jadwal Auto Reboot", "Jam mulai ulang harian", {
             val h = ConfigStore.get().rebootHour
             if (h < 0) "Nonaktif" else String.format(Locale.US, "%02d:00", h)
         }) {
             val opts = listOf("Nonaktif") + (0..23).map { String.format(Locale.US, "%02d:00", it) }
             val cur = if (ConfigStore.get().rebootHour < 0) 0 else ConfigStore.get().rebootHour + 1
-            chooseDialog("Jadwal Mulai Ulang Harian", opts, cur) { idx ->
+            chooseDialog("Jadwal Auto Reboot Harian", opts, cur) { idx ->
                 saveConfig { it.copy(rebootHour = idx - 1) }
             }
         }
-        switchSave(sched, "Mulai Ulang Jika Gagal Total", "Mulai ulang otomatis saat semua percobaan pemulihan gagal", c.escalateReboot) { cfg, on ->
+        switchSave(sched, "Auto Reboot Jika Gagal", "Mulai ulang saat semua percobaan gagal", c.escalateReboot) { cfg, on ->
             cfg.copy(escalateReboot = on)
         }
-        row(sched, "Jeda Antar Mulai Ulang", "Waktu tunggu sebelum boleh mulai ulang lagi", {
+        row(sched, "Jeda Auto Reboot", "Jeda minimum antar reboot", {
             "${ConfigStore.get().rebootCooldownMs / 60_000} menit"
         }) {
-            intDialog("Jeda Minimum Antar Mulai Ulang (menit)", (ConfigStore.get().rebootCooldownMs / 60_000).toInt(), 1..1440) { n ->
+            intDialog("Jeda Minimum Auto Reboot (menit)", (ConfigStore.get().rebootCooldownMs / 60_000).toInt(), 1..1440) { n ->
                 saveConfig { it.copy(rebootCooldownMs = n * 60_000L) }
             }
         }

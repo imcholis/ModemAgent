@@ -321,8 +321,8 @@ object StbRouting {
         val pref = if (expected != null) PREF else matching.minOfOrNull { it.pref } ?: PREF
         val error = when {
             routeError.isNotEmpty() -> routeError
-            stale.isNotEmpty() -> "Rule routing STB memakai priority lama (${stale.joinToString(",") { it.pref.toString() }})"
-            duplicate -> "Rule routing STB ganda (${matching.size})"
+            stale.isNotEmpty() -> "Rule Internet via STB memakai priority lama (${stale.joinToString(",") { it.pref.toString() }})"
+            duplicate -> "Rule Internet via STB ganda (${matching.size})"
             matching.isNotEmpty() && (def == null || !hasLink) -> "Route table $TABLE belum lengkap"
             else -> ""
         }
@@ -414,7 +414,7 @@ object StbRouting {
         if (!rulesRes.ok) return "Gagal verifikasi ip rule (${detail(rulesRes)})"
         val remaining = matchingRules(parseRules(rulesRes.out), uid, TABLE)
         if (remaining.isNotEmpty()) {
-            return "Rule routing STB masih ada (${remaining.map { it.pref }})"
+            return "Rule Internet via STB masih ada (${remaining.map { it.pref }})"
         }
         if (!flushTable) return ""
         val routesRes = Shell.run("ip route show table ${Shell.quote(TABLE.toString())}", TIMEOUT_MS, root = true)
@@ -465,7 +465,7 @@ object StbRouting {
         if (!ruleRes.ok) return Result(false, status(), "Gagal membaca ip rule (${detail(ruleRes)})")
         val allRules = parseRules(ruleRes.out)
         if (foreignTableRules(allRules, uid).isNotEmpty()) {
-            return Result(false, status(), "Table $TABLE dipakai rule lain; routing STB tidak diterapkan")
+            return Result(false, status(), "Table $TABLE dipakai rule lain; Internet via STB tidak diterapkan")
         }
         val delErr = removeOwnRules(allRules, uid)
         if (delErr.isNotEmpty()) {
@@ -478,7 +478,7 @@ object StbRouting {
         for (cmd in enableCommands(det, uid)) {
             val r = Shell.run(cmd, TIMEOUT_MS, root = true)
             if (!r.ok) {
-                val applyErr = "Gagal menerapkan routing STB (${detail(r)})"
+                val applyErr = "Gagal menerapkan Internet via STB (${detail(r)})"
                 AgentLog.w(TAG, "$applyErr: ${cmd.take(80)}")
                 val rollbackErr = rollbackOwn(uid)
                 val msg = if (rollbackErr.isEmpty()) applyErr else "$applyErr; rollback gagal: $rollbackErr"
@@ -487,7 +487,7 @@ object StbRouting {
         }
         val st = status()
         if (!st.active) {
-            val verifyErr = st.error.ifBlank { "Rule routing STB tidak aktif setelah diterapkan" }
+            val verifyErr = st.error.ifBlank { "Rule Internet via STB tidak aktif setelah diterapkan" }
             AgentLog.w(TAG, verifyErr)
             val rollbackErr = rollbackOwn(uid)
             val msg = if (rollbackErr.isEmpty()) verifyErr else "$verifyErr; rollback gagal: $rollbackErr"
@@ -545,7 +545,7 @@ object StbRouting {
         if (flushErr.isNotEmpty()) errors.add(flushErr)
         if (verifyErr.isNotEmpty()) errors.add(verifyErr)
         if (st.error.isNotEmpty()) errors.add(st.error)
-        if (st.active) errors.add("Rule routing STB masih aktif setelah dibersihkan")
+        if (st.active) errors.add("Rule Internet via STB masih aktif setelah dibersihkan")
         if (errors.isNotEmpty()) return Result(false, st, errors.joinToString("; "))
         AgentLog.i(TAG, "nonaktif uid=$uid (rule & table $TABLE bersih)")
         return Result(true, st)

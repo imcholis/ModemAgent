@@ -102,7 +102,7 @@ internal fun AgentApi.tetheringAction(action: String, body: JSONObject): HttpRou
                 val err = stbError(stbRes)
                 return ApiResp.fail(
                     400,
-                    "Sharing USB aktif, routing STB gagal: $err",
+                    "Sharing USB aktif, Internet via STB gagal: $err",
                     JSONObject().put("tetheringOn", true).put("stbFailed", true).put("stbError", err)
                 )
             }
@@ -122,7 +122,7 @@ internal fun AgentApi.tetheringAction(action: String, body: JSONObject): HttpRou
                 val err = stbError(stbRes)
                 return ApiResp.fail(
                     400,
-                    "Sharing USB dimulai ulang, routing STB gagal: $err",
+                    "Sharing USB dimulai ulang, Internet via STB gagal: $err",
                     JSONObject().put("tetheringOn", true).put("stbFailed", true).put("stbError", err)
                 )
             }
@@ -153,14 +153,14 @@ internal fun AgentApi.stbAction(action: String, body: JSONObject): HttpRouter.Re
             }
             val res = StbRouting.cleanup()
             applyStbResult(res)
-            val msg = if (res.ok) "Routing STB dinonaktifkan" else "Gagal membersihkan: ${stbError(res)}"
+            val msg = if (res.ok) "Internet via STB dinonaktifkan" else "Gagal membersihkan: ${stbError(res)}"
             return if (res.ok) ApiResp.ok(JSONObject().put("enabled", false).put("message", msg))
             else ApiResp.fail(400, msg, JSONObject().put("enabled", false))
         }
         if (!root()) {
             return ApiResp.fail(
                 403,
-                "Butuh root untuk routing STB",
+                "Butuh root untuk Internet via STB",
                 JSONObject().put("enabled", cfg.stbRoutingEnabled)
             )
         }
@@ -186,10 +186,10 @@ internal fun AgentApi.stbAction(action: String, body: JSONObject): HttpRouter.Re
                     .put("enabled", true)
                     .put("active", res.status.active)
                     .put("peerIp", res.status.peerIp)
-                    .put("message", "Routing STB aktif via ${res.status.peerIp.ifBlank { "STB" }}")
+                    .put("message", "Internet via STB aktif via ${res.status.peerIp.ifBlank { "STB" }}")
             )
         } else {
-            ApiResp.fail(400, "Routing STB gagal: ${stbError(res)}", JSONObject().put("enabled", true))
+            ApiResp.fail(400, "Internet via STB gagal: ${stbError(res)}", JSONObject().put("enabled", true))
         }
     }
     "reapply" -> {
@@ -207,7 +207,7 @@ internal fun AgentApi.stbAction(action: String, body: JSONObject): HttpRouter.Re
                 JSONObject()
                     .put("active", res.status.active)
                     .put("peerIp", res.status.peerIp)
-                    .put("message", "Routing STB diterapkan ulang via ${res.status.peerIp.ifBlank { "STB" }}")
+                    .put("message", "Internet via STB diterapkan ulang via ${res.status.peerIp.ifBlank { "STB" }}")
             )
         } else {
             ApiResp.error(400, "Gagal: ${stbError(res)}")
@@ -313,7 +313,7 @@ internal fun AgentApi.adbAction(action: String, body: JSONObject): HttpRouter.Re
         AgentState.adbTcpPort = port
         AgentState.adbTcpListening = ok
         if (ok) {
-            ApiResp.ok(JSONObject().put("port", port).put("listening", true).put("message", "ADB lewat jaringan aktif di port $port"))
+            ApiResp.ok(JSONObject().put("port", port).put("listening", true).put("message", "ADB TCP aktif di port $port"))
         } else {
             ApiResp.error(400, "Gagal mengaktifkan ADB di port $port")
         }
@@ -633,7 +633,7 @@ internal fun AgentApi.securityAction(action: String, body: JSONObject): HttpRout
                 lastSecurityScanAt = now
             }
         }
-        if (!out.ok) return ApiResp.fail(400, "Analisa AI gagal: ${out.error}")
+        if (!out.ok) return ApiResp.fail(400, "AI Scan gagal: ${out.error}")
         val msg = if (out.conflicts.isEmpty()) "AI tidak menemukan konflik yang jelas."
         else "${out.conflicts.size} konflik ditemukan"
         ApiResp.ok(JSONObject().put("count", out.conflicts.size).put("conflicts", conflictsJson(out.conflicts)).put("message", msg))

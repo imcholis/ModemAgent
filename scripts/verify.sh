@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verification gate for Modem Agent (ecc:verification-loop style):
+# Verification gate for Modem Agent:
 #   unit/Robolectric tests + assembleDebug + lintDebug  -> PASS/FAIL summary
 # Usage: scripts/verify.sh
 set -uo pipefail

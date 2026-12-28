@@ -11,20 +11,18 @@ captures/
 *.apk
 *.aab
 *.idsig
-
-# local artifacts / tooling (not part of the source repo)
+# local artifacts
 dist/
-channel-refs/
-plans/
-tools/
-.zcode/
-
 # release signing material (jangan pernah di-commit)
 signing/
 keystore.properties
 *.jks
 *.keystore
-
-# OS
+# environment / editor / OS
+.vscode/
+.env*
+*.pem
+*.p12
+*.log
 .DS_Store
 Thumbs.db

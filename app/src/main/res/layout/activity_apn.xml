@@ -23,7 +23,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Kembali"
+            android:contentDescription="@string/common_back"
             android:padding="12dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="@color/on_surface" />
@@ -36,12 +36,10 @@
             android:orientation="vertical">
 
             <TextView
+        style="@style/ToolbarTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="Pengaturan APN"
-                android:textColor="@color/on_surface"
-                android:textSize="22sp" />
+                android:text="@string/activity_apn_text" />
 
             <TextView
                 android:id="@+id/tvApnSub"
@@ -49,7 +47,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Memuat…"
+                android:text="@string/common_loading"
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -62,7 +60,7 @@
             android:minWidth="0dp"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
-            android:text="Muat Ulang"
+            android:text="@string/common_reload"
             android:textSize="13sp" />
     </LinearLayout>
 
@@ -104,13 +102,13 @@
                         style="@style/SectionHeader"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="RINGKASAN APN" />
+                        android:text="@string/activity_apn_text_2" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="APN Utama"
+                        android:text="@string/activity_apn_text_3"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
 
@@ -119,7 +117,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Belum dipilih"
+                        android:text="@string/activity_apn_tv_apn_preferred"
                         android:textColor="@color/on_surface"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -128,7 +126,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Target Pemulihan Otomatis"
+                        android:text="@string/activity_apn_text_4"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
 
@@ -137,7 +135,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Nonaktif · target belum diatur"
+                        android:text="@string/activity_apn_tv_apn_guard_summary"
                         android:textColor="@color/on_surface"
                         android:textSize="14sp" />
 
@@ -145,7 +143,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Cadangan"
+                        android:text="@string/activity_apn_text_5"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
 
@@ -154,7 +152,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Belum ada cadangan"
+                        android:text="@string/activity_apn_tv_apn_backup_summary"
                         android:textColor="@color/on_surface"
                         android:textSize="14sp" />
 
@@ -174,7 +172,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:minHeight="48dp"
-                        android:text="Pulihkan APN Otomatis"
+                        android:text="@string/activity_apn_sw_apn_guard"
                         android:textColor="@color/on_surface"
                         android:textSize="15sp" />
 
@@ -182,7 +180,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Kembalikan APN target otomatis saat berubah"
+                        android:text="@string/activity_apn_text_6"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -201,7 +199,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
-                    android:text="Tambah APN" />
+                    android:text="@string/activity_apn_btn_apn_add" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnApnPreset"
@@ -210,7 +208,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
-                    android:text="Preset Operator" />
+                    android:text="@string/activity_apn_btn_apn_preset" />
             </LinearLayout>
 
             <LinearLayout
@@ -226,7 +224,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
-                    android:text="Cadangkan" />
+                    android:text="@string/activity_apn_text_5" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnApnRestore"
@@ -235,7 +233,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
-                    android:text="Pulihkan" />
+                    android:text="@string/activity_apn_btn_apn_restore" />
             </LinearLayout>
 
             <LinearLayout
@@ -251,7 +249,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
-                    android:text="Impor" />
+                    android:text="@string/common_import" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnApnExport"
@@ -260,7 +258,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
-                    android:text="Ekspor" />
+                    android:text="@string/common_export" />
             </LinearLayout>
 
             <TextView
@@ -268,7 +266,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Memuat APN…"
+                android:text="@string/activity_apn_tv_apn_status"
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
 
@@ -279,7 +277,7 @@
                 android:layout_marginTop="20dp"
                 android:gravity="center_horizontal"
                 android:lineSpacingExtra="2dp"
-                android:text="Belum ada APN untuk ditampilkan."
+                android:text="@string/activity_apn_tv_apn_empty"
                 android:textColor="@color/muted"
                 android:textSize="14sp"
                 android:visibility="gone" />

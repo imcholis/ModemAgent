@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import android.Manifest
 import android.content.Intent
@@ -10,7 +11,7 @@ import com.modemagent.ui.ApnActivity
 
 /** Pusat notifikasi: semua pengaturan alert Telegram dan SMS dikumpulkan di sini. */
 class NotificationManagerActivity : BaseManagerActivity() {
-    override fun title(): String = "Notifikasi"
+    override fun title(): String = Copy.NOTIFICATIONS
 
     override fun subtitle(): String {
         val cfg = ConfigStore.get()
@@ -45,7 +46,7 @@ class NotificationManagerActivity : BaseManagerActivity() {
         row(internet, "Internet Terputus", "Saat koneksi terdeteksi putus", { "" })
         row(internet, "Internet Pulih", "Saat koneksi kembali normal", { "" })
         row(internet, "Pemulihan Gagal", "Saat percobaan pemulihan gagal", { "" })
-        row(internet, "Perangkat Mulai Ulang", "Saat perangkat dinyalakan ulang otomatis", { "" })
+        row(internet, "Auto Reboot", "Saat perangkat dinyalakan ulang otomatis", { "" })
         row(internet, "Alamat IP Berubah", "Saat alamat IP modem berubah", { "" })
 
         val power = card("Baterai & Suhu")
@@ -73,13 +74,13 @@ class NotificationManagerActivity : BaseManagerActivity() {
                 saveConfig { it.copy(dataAlertPct = n) }
             }
         }
-        row(network, "Tethering Macet", "Ikuti fitur Pulihkan Otomatis di Sharing USB", { "Atur" }, accentValue = true) {
+        row(network, "Tethering Macet", "Ikuti fitur Auto Restart di Sharing USB", { "Atur" }, accentValue = true) {
             startActivity(Intent(this, TetheringManagerActivity::class.java))
         }
-        row(network, "APN Dipulihkan", "Ikuti fitur Pulihkan APN Otomatis", { "Atur" }, accentValue = true) {
+        row(network, "Lock APN", "Ikuti fitur Lock APN", { "Atur" }, accentValue = true) {
             startActivity(Intent(this, ApnActivity::class.java))
         }
-        row(network, "Kunci Band LTE", "Ikuti fitur Pulihkan Kunci Otomatis", { "Atur" }, accentValue = true) {
+        row(network, "Lock Band LTE", "Ikuti fitur Auto Reapply", { "Atur" }, accentValue = true) {
             startActivity(Intent(this, BandLockActivity::class.java))
         }
 

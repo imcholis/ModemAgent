@@ -436,7 +436,7 @@ class AgentApi(
     }
 
     private fun apnBackupResult(): HttpRouter.Resp {
-        if (!root()) return apnErr(403, "Butuh akses root untuk membuat cadangan APN")
+        if (!root()) return apnErr(403, "Butuh akses root untuk membuat backup APN")
         val snap = try {
             ApnManager.snapshot(context, rootOverride = true)
         } catch (t: Throwable) {
@@ -444,18 +444,18 @@ class AgentApi(
         }
         if (snap.apns.isEmpty()) {
             if (snap.error.isNotBlank()) {
-                return apnErr(apnReadErrorCode(snap.rootAvailable, snap.error), "Gagal membuat cadangan APN: ${snap.error}")
+                return apnErr(apnReadErrorCode(snap.rootAvailable, snap.error), "Gagal membuat backup APN: ${snap.error}")
             }
-            return apnErr(400, "Gagal membuat cadangan APN (daftar APN kosong atau tidak terbaca)")
+            return apnErr(400, "Gagal membuat backup APN (daftar APN kosong atau tidak terbaca)")
         }
-        if (!ApnManager.backupNow(context, true)) return apnErr(500, "Gagal menulis cadangan APN")
+        if (!ApnManager.backupNow(context, true)) return apnErr(500, "Gagal menulis backup APN")
         val backup = ApnManager.readBackupFile(context)
         host.refreshApnState()
         return ApiResp.ok(
             JSONObject()
                 .put("backupAt", backup?.savedAt ?: System.currentTimeMillis())
                 .put("backupCount", backup?.apns?.size ?: 0)
-                .put("message", "Cadangan APN dibuat")
+                .put("message", "Backup APN dibuat")
         )
     }
 
@@ -484,13 +484,13 @@ class AgentApi(
     }
 
     private fun apnImportResult(body: JSONObject): HttpRouter.Resp {
-        if (!root()) return apnErr(403, "Butuh akses root untuk mengimpor cadangan APN")
+        if (!root()) return apnErr(403, "Butuh akses root untuk mengimpor backup APN")
         val text = body.toString()
         if (text.length > ApnBackup.MAX_BACKUP_BYTES) {
-            return apnErr(400, "File cadangan APN terlalu besar (maks ${ApnBackup.MAX_BACKUP_BYTES / 1024} KB)")
+            return apnErr(400, "File backup APN terlalu besar (maks ${ApnBackup.MAX_BACKUP_BYTES / 1024} KB)")
         }
         if (!ApnManager.importBackup(context, text)) {
-            return apnErr(400, "File cadangan APN tidak valid")
+            return apnErr(400, "File backup APN tidak valid")
         }
         val backup = ApnManager.readBackupFile(context)
         host.refreshApnState()
@@ -498,7 +498,7 @@ class AgentApi(
             JSONObject()
                 .put("backupAt", backup?.savedAt ?: 0L)
                 .put("backupCount", backup?.apns?.size ?: 0)
-                .put("message", "Cadangan diimpor — tekan Pulihkan untuk menerapkan")
+                .put("message", "Backup diimpor — tekan Restore untuk menerapkan")
         )
     }
 

@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import android.content.Intent
 import com.google.android.material.switchmaterial.SwitchMaterial
@@ -8,9 +9,9 @@ import com.modemagent.sys.RadioInfo
 import com.modemagent.sys.StbRouting
 import com.modemagent.sys.Tethering
 
-/** Manager Sharing USB (Tethering): status, trafik, otomatis, pemulihan macet, routing STB. */
+/** Manager Sharing USB & Internet via STB: status, trafik, Auto Tethering, Auto Restart. */
 class TetheringManagerActivity : BaseManagerActivity() {
-    override fun title(): String = "Sharing USB (Tethering)"
+    override fun title(): String = Copy.SHARING_USB
 
     override fun subtitle(): String {
         val st = AgentState
@@ -79,17 +80,17 @@ class TetheringManagerActivity : BaseManagerActivity() {
         )
 
         val auto = card("Pengaturan Otomatis")
-        switchSave(auto, "Sharing USB Otomatis", "Nyalakan saat pemulihan koneksi dan jaga tetap aktif", c.autoTether) { cfg, on ->
+        switchSave(auto, "Auto Tethering", "Nyalakan saat recovery dan jaga tetap aktif", c.autoTether) { cfg, on ->
             cfg.copy(autoTether = on)
         }
-        row(auto, "Waktu Tunggu Tethering", "Lama menunggu koneksi USB siap", {
+        row(auto, "Waktu Tunggu Sharing USB", "Lama menunggu koneksi USB siap", {
             durationLabel(ConfigStore.get().tetherWaitMs)
         }) {
-            intDialog("Waktu Tunggu Tethering (detik)", (ConfigStore.get().tetherWaitMs / 1000).coerceAtLeast(1).toInt(), 1..60) { n ->
+            intDialog("Waktu Tunggu Sharing USB (detik)", (ConfigStore.get().tetherWaitMs / 1000).coerceAtLeast(1).toInt(), 1..60) { n ->
                 saveConfig { it.copy(tetherWaitMs = n * 1000L) }
             }
         }
-        switchSave(auto, "Pulihkan Otomatis Jika Macet", "Mulai ulang sharing USB bila data tidak bergerak", c.tetherStallRecover) { cfg, on ->
+        switchSave(auto, "Auto Restart Jika Macet", "Mulai ulang sharing USB bila data tidak bergerak", c.tetherStallRecover) { cfg, on ->
             cfg.copy(tetherStallRecover = on)
         }
         row(auto, "Lama Macet Sebelum Dipulihkan", "Batas waktu tanpa perubahan data", {
@@ -99,12 +100,12 @@ class TetheringManagerActivity : BaseManagerActivity() {
                 saveConfig { it.copy(tetherStallMin = n) }
             }
         }
-        row(auto, "Peringatan Tethering Macet", "Ikuti fitur Pulihkan Otomatis di atas", { "Atur" }, accentValue = true) {
+        row(auto, "Peringatan Tethering Macet", "Ikuti fitur Auto Restart di atas", { "Atur" }, accentValue = true) {
             startActivity(Intent(this, NotificationManagerActivity::class.java))
         }
 
         val stb = card(
-            "Internet via STB (khusus app)",
+            Copy.INTERNET_VIA_STB,
             "Route hanya app ini lewat STB."
         )
         detailRow(stb, "Tailscale STB", accentValue = true) { "Wajib OFF (route 192.168.42.0/24)" }
@@ -114,7 +115,7 @@ class TetheringManagerActivity : BaseManagerActivity() {
         lateinit var stbSwitch: SwitchMaterial
         stbSwitch = switchRow(
             stb,
-            "Aktifkan Routing STB",
+            "Aktifkan Internet via STB",
             "Hanya app ini; app lain tetap seluler",
             c.stbRoutingEnabled
         ) { checked ->
@@ -151,7 +152,7 @@ class TetheringManagerActivity : BaseManagerActivity() {
                 }
             }
         }
-        stbSwitch.contentDescription = "Aktifkan Routing STB"
+        stbSwitch.contentDescription = "Aktifkan Internet via STB"
         detailRow(stb, "Status") {
             val cfg = ConfigStore.get()
             when {
@@ -189,14 +190,14 @@ class TetheringManagerActivity : BaseManagerActivity() {
         if (rootAvailable != true) {
             val noRoot = rootAvailable == false
             if (noRoot) setStbState(false, "", "", "Butuh root")
-            toast(if (noRoot) "Butuh root untuk routing STB" else "Memeriksa akses root… coba lagi sebentar")
+            toast(if (noRoot) "Butuh root untuk Internet via STB" else "Memeriksa akses root… coba lagi sebentar")
             return
         }
-        runTask(label = "Menerapkan routing STB…", block = { StbRouting.reapply(this) }, onDone = { res ->
+        runTask(label = "Menerapkan Internet via STB…", block = { StbRouting.reapply(this) }, onDone = { res ->
             applyStbResult(res)
             toast(
-                if (res.ok) "Routing STB aktif via ${res.status.peerIp.ifBlank { "STB" }}"
-                else "Routing STB gagal: ${stbError(res)}"
+                if (res.ok) "Internet via STB aktif via ${res.status.peerIp.ifBlank { "STB" }}"
+                else "Internet via STB gagal: ${stbError(res)}"
             )
         })
     }
@@ -208,9 +209,9 @@ class TetheringManagerActivity : BaseManagerActivity() {
             toast(msg)
             return
         }
-        runTask(label = "Membersihkan routing STB…", block = { StbRouting.cleanup() }, onDone = { res ->
+        runTask(label = "Membersihkan Internet via STB…", block = { StbRouting.cleanup() }, onDone = { res ->
             applyStbResult(res)
-            toast(if (res.ok) "Routing STB dinonaktifkan" else "Gagal membersihkan: ${stbError(res)}")
+            toast(if (res.ok) "Internet via STB dinonaktifkan" else "Gagal membersihkan: ${stbError(res)}")
         })
     }
 
@@ -224,10 +225,10 @@ class TetheringManagerActivity : BaseManagerActivity() {
             return
         }
         if (!requireRoot()) return
-        runTask(label = "Menerapkan ulang routing STB…", block = { StbRouting.reapply(this) }, onDone = { res ->
+        runTask(label = "Menerapkan ulang Internet via STB…", block = { StbRouting.reapply(this) }, onDone = { res ->
             applyStbResult(res)
             toast(
-                if (res.ok) "Routing STB diterapkan ulang via ${res.status.peerIp.ifBlank { "STB" }}"
+                if (res.ok) "Internet via STB diterapkan ulang via ${res.status.peerIp.ifBlank { "STB" }}"
                 else "Gagal: ${stbError(res)}"
             )
         })
@@ -236,7 +237,7 @@ class TetheringManagerActivity : BaseManagerActivity() {
     private fun cleanupStbFromUi() {
         if (!requireRoot()) return
         val willReapply = ConfigStore.get().stbRoutingEnabled
-        runTask(label = "Membersihkan rule routing STB…", block = { StbRouting.cleanup() }, onDone = { res ->
+        runTask(label = "Membersihkan rule Internet via STB…", block = { StbRouting.cleanup() }, onDone = { res ->
             applyStbResult(res)
             val okMsg = if (willReapply) "Rule STB dibersihkan (akan diterapkan ulang otomatis)" else "Rule STB dibersihkan"
             toast(if (res.ok) okMsg else "Gagal: ${stbError(res)}")

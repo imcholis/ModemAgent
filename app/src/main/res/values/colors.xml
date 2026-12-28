@@ -4,6 +4,7 @@
     <color name="surface">#161A1F</color>
     <color name="surface_variant">#1F252C</color>
     <color name="outline">#2D343D</color>
+    <color name="control">#6B7684</color>
     <color name="primary">#2F7DF6</color>
     <color name="primary_dark">#2563EB</color>
     <color name="on_primary">#FFFFFF</color>

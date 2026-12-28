@@ -13,7 +13,7 @@ class ApnManagerBackupGuardTest {
     @Test
     fun backupFailureBlocksApnMutation() {
         val err = ApnManager.backupBlocked(false)
-        assertTrue("gagal backup harus mengembalikan pesan error", err != null && err.contains("cadangan"))
+        assertTrue("gagal backup harus mengembalikan pesan error", err != null && err.contains("backup"))
         assertNull(ApnManager.backupBlocked(true))
     }
 }

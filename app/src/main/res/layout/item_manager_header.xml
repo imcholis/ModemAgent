@@ -8,7 +8,7 @@
     android:paddingTop="16dp"
     android:paddingEnd="4dp"
     android:paddingBottom="6dp"
-    android:text="KATEGORI"
+    android:text="@string/common_category"
     android:textColor="@color/muted"
     android:textSize="12sp"
     android:textStyle="bold" />

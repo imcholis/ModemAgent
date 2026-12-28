@@ -35,7 +35,7 @@
             android:layout_marginTop="8dp"
             android:ellipsize="end"
             android:maxLines="2"
-            android:text="Fitur"
+            android:text="@string/common_feature"
             android:textColor="@color/on_surface"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -47,7 +47,7 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="2"
-            android:text="Status"
+            android:text="@string/common_status"
             android:textColor="@color/muted"
             android:textSize="12sp" />
     </LinearLayout>

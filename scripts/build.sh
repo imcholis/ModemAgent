@@ -1,23 +1,35 @@
 #!/usr/bin/env bash
-# Build helper: resolves a working JDK / Android SDK on this machine, then runs ./gradlew.
+# Build helper: resolves JDK / Android SDK then runs ./gradlew.
 # Usage: scripts/build.sh [gradle args...]   (default: :app:testDebugUnitTest :app:assembleDebug)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
-  for c in \
-    "$HOME/.zcode/preinstalled-tools/jdk-21.0.13.1+2" \
-    "/c/Users/mnurc/.zcode/preinstalled-tools/jdk-21.0.13.1+2"; do
-    if [ -x "$c/bin/java" ]; then export JAVA_HOME="$c"; break; fi
-  done
-fi
+java_bin() {
+  local home="$1"
+  if command -v cygpath >/dev/null 2>&1; then
+    home="$(cygpath -u "$home")"
+  fi
+  printf '%s/bin/java' "$home"
+}
 
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$(java_bin "$JAVA_HOME")" ]; then
+  if command -v java >/dev/null 2>&1; then
+    export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+  fi
+fi
 if [ -z "${ANDROID_HOME:-}" ]; then
-  for d in "$HOME/Android/Sdk" "/c/Users/mnurc/Android/Sdk"; do
-    if [ -d "$d/platforms" ]; then export ANDROID_HOME="$d"; break; fi
+  for d in "${ANDROID_SDK_ROOT:-}" "$HOME/Android/Sdk" "$HOME/Library/Android/sdk" "/usr/local/lib/android/sdk"; do
+    if [ -n "$d" ] && [ -d "$d/platforms" ]; then export ANDROID_HOME="$d"; break; fi
   done
 fi
-
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$(java_bin "$JAVA_HOME")" ]; then
+  echo "JAVA_HOME tidak ditemukan. Set JAVA_HOME ke JDK 17+ atau tambahkan java ke PATH." >&2
+  exit 1
+fi
+if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME/platforms" ]; then
+  echo "Android SDK tidak ditemukan. Set ANDROID_HOME ke folder SDK." >&2
+  exit 1
+fi
 if [ "$#" -eq 0 ]; then
   set -- :app:testDebugUnitTest :app:assembleDebug
 fi

@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import com.modemagent.core.AiScanner
 import com.modemagent.core.ConfigStore
@@ -9,10 +10,10 @@ import com.google.android.material.button.MaterialButton
 class SecurityManagerActivity : BaseManagerActivity() {
     private var conflicts: List<Takeover.Conflict> = emptyList()
     private var scanned = false
-    private var resultText: String = "Belum ada pemeriksaan. Tekan Cari Konflik atau Analisa dengan AI."
+    private var resultText: String = "Belum ada pemeriksaan. Tekan Cari Konflik atau AI Scan."
     private var btnDisable: MaterialButton? = null
 
-    override fun title(): String = "Keamanan & Konflik"
+    override fun title(): String = Copy.SECURITY_CONFLICT
 
     override fun subtitle(): String {
         val cfg = ConfigStore.get()
@@ -46,7 +47,7 @@ class SecurityManagerActivity : BaseManagerActivity() {
         btnDisable = conflictButtons.getOrNull(1)
         btnDisable?.isEnabled = conflicts.isNotEmpty()
 
-        val ai = card("Analisa dengan AI", "Memakai layanan AI milik Anda sendiri (OpenAI-compatible). Alamat, kunci API, dan model diatur di Pengaturan › Layanan & Kredensial. Data perangkat (settings, isi script, modul, daftar package) dikirim ke layanan AI — isi script bisa memuat informasi sensitif; gunakan endpoint HTTPS yang tepercaya.")
+        val ai = card(Copy.AI_SCAN, "Pakai layanan AI sendiri (OpenAI-compatible). Atur alamat, kunci API, dan model di Pengaturan › Layanan & Kredensial. Data perangkat (settings, script, modul, package) dikirim ke AI; script bisa memuat data sensitif — pakai HTTPS tepercaya.")
         detailRow(ai, "Status AI") {
             val cfg = ConfigStore.get()
             if (cfg.aiBaseUrl.isNotBlank() && cfg.aiModel.isNotBlank()) "Siap dipakai" else "Belum diatur"
@@ -54,7 +55,7 @@ class SecurityManagerActivity : BaseManagerActivity() {
         addButtonRow(
             ai,
             listOf(
-                Triple("Mulai Analisa", false) { runAiScan() },
+                Triple("Mulai AI Scan", false) { runAiScan() },
                 Triple("Atur AI", false) { openSettings(credentials = true) }
             )
         )
@@ -89,7 +90,7 @@ class SecurityManagerActivity : BaseManagerActivity() {
         if (!requireRoot()) return
         confirmDialog(
             "Nonaktifkan ${conflicts.size} item yang bentrok?",
-            "File dipindahkan ke folder cadangan, modul/aplikasi dinonaktifkan, dan pengaturan dikembalikan. Tindakan ini bisa dikembalikan manual dari folder cadangan. Lanjutkan?",
+            "File dipindahkan ke folder backup, modul/aplikasi dinonaktifkan, dan pengaturan dikembalikan. Tindakan ini bisa dikembalikan manual dari folder backup. Lanjutkan?",
             "Nonaktifkan",
             destructive = true
         ) {
@@ -118,13 +119,13 @@ class SecurityManagerActivity : BaseManagerActivity() {
             return
         }
         if (!requireRoot()) return
-        resultText = "AI sedang menganalisa… (bisa 10–40 detik)"
+        resultText = "AI Scan berjalan… (10–40 detik)"
         runTask(block = { AiScanner.scan(cfg.aiBaseUrl, cfg.aiApiKey, cfg.aiModel) }, onDone = { out ->
             scanned = true
             when {
                 !out.ok -> {
                     conflicts = emptyList()
-                    resultText = "Analisa AI gagal: ${out.error}"
+                    resultText = "AI Scan gagal: ${out.error}"
                 }
                 out.conflicts.isEmpty() -> {
                     conflicts = emptyList()

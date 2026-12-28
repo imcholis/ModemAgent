@@ -47,7 +47,7 @@ import java.io.FileOutputStream
 import java.time.Duration
 
 /**
- * Opt-in visual audit harness. Renders every screen / dialog / state at 360dp using Robolectric
+ * Opt-in visual capture test. Renders every screen / dialog / state at 360dp using Robolectric
  * native graphics and writes PNGs to $MODEMAGENT_AUDIT_DIR (or app/build/screenshots when unset).
  * Screenshots are only produced when MODEMAGENT_AUDIT_DIR is set so verify.sh stays fast; the assertions
  * about inflating and laying out screens still run and serve as 360dp render smoke tests.
@@ -384,7 +384,7 @@ class UiScreenshotAuditTest {
         AgentLog.i("AGENT", "Agent dimulai · mode pemantauan")
         AgentLog.i("PROBE", "Terhubung ke 104.18.1.198 · 38 ms")
         AgentLog.i("APN", "APN utama: Telkomsel Internet (internet)")
-        AgentLog.i("BAND", "Band 3 aktif · kunci band 3,8,40")
+        AgentLog.i("BAND", "Band 3 aktif · Lock Band LTE 3,8,40")
         AgentLog.i("TETHER", "Sharing USB aktif · rndis0 siap")
         AgentLog.w("REFRESH", "Percobaan pemulihan gagal: timeout")
         AgentLog.i("CFG", "config updated (hosts=[104.18.1.198, 1.1.1.1], interval=10000ms, fails=2)")
@@ -596,7 +596,7 @@ class UiScreenshotAuditTest {
         AgentLog.i("AGENT", "Agent dimulai · mode pemantauan")
         AgentLog.i("PROBE", "Terhubung ke 104.18.1.198 · 38 ms")
         AgentLog.i("APN", "APN utama: Telkomsel Internet (internet)")
-        AgentLog.i("BAND", "Band 3 aktif · kunci band 3,8,40")
+        AgentLog.i("BAND", "Band 3 aktif · Lock Band LTE 3,8,40")
         AgentLog.i("TETHER", "Sharing USB aktif · rndis0 siap")
         AgentLog.i("REFRESH", "Percobaan pemulihan gagal: timeout")
         AgentLog.i("NOTIFY", "Telegram aktif · chat terverifikasi")

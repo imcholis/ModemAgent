@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import android.content.Intent
 import com.modemagent.core.AgentState
@@ -11,7 +12,7 @@ import com.modemagent.sys.RadioInfo
 
 /** Manager informasi jaringan, mode jaringan (2G/3G/4G), SIM data, kuota, dan riwayat IP. */
 class NetworkSignalActivity : BaseManagerActivity() {
-    override fun title(): String = "Jaringan & Sinyal"
+    override fun title(): String = Copy.NETWORK_SIGNAL
 
     override fun subtitle(): String {
         val st = AgentState
@@ -70,7 +71,7 @@ class NetworkSignalActivity : BaseManagerActivity() {
                 applyRat(BandRat.OPTIONS[idx].first)
             }
         }
-        switchSave(rat, "Kunci Mode Jaringan", "Jaga mode jaringan sesuai pilihan", c.lteGuardEnabled) { cfg, on ->
+        switchSave(rat, "LTE Guard", "Jaga mode jaringan sesuai pilihan", c.lteGuardEnabled) { cfg, on ->
             cfg.copy(lteGuardEnabled = on)
         }
         row(rat, "SIM untuk Data", "Slot SIM yang dipakai untuk internet", {

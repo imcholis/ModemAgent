@@ -9,7 +9,7 @@ APK="${1:-app/build/outputs/apk/debug/app-debug.apk}"
 
 if [ ! -f "$APK" ]; then
   echo "APK tidak ditemukan: $APK" >&2
-  echo "Build dulu: ./gradlew :app:assembleDebug" >&2
+  echo "Build dulu: ./scripts/build.sh :app:assembleDebug" >&2
   exit 1
 fi
 
@@ -38,4 +38,4 @@ sleep 1
 "$ADB" shell cat /sdcard/ModemAgent/status.txt 2>/dev/null || echo "(status.txt belum ada; buka app lalu tekan Doctor Check)"
 
 echo "== next =="
-echo "Buka aplikasi 'Modem Agent' -> Doctor Check untuk self-test lengkap."
+echo "Buka aplikasi 'Modem Agent' -> Doctor untuk self-test lengkap."

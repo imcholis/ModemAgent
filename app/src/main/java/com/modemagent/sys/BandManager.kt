@@ -168,7 +168,7 @@ object BandManager {
             }
             BandBackendKind.ENGINEER -> {
                 AgentLog.w("BAND", "auto lock tidak tersedia; EngineerMode manual")
-                return BandOpResult(false, error = "Kunci band otomatis tidak tersedia; buka EngineerMode MTK (Band Mode) untuk mengatur manual")
+                return BandOpResult(false, error = "Lock Band LTE otomatis tidak tersedia; buka EngineerMode MTK (Band Mode) untuk mengatur manual")
             }
             else -> return BandOpResult(false, error = "Metode kunci band tidak tersedia di ROM ini (perlu MediaTek + akses AT + perintah AT)")
         }
@@ -205,7 +205,7 @@ object BandManager {
         AgentState.bandLockState = "off"
         AgentState.bandLockError = ""
         val recon = if (reconnect) reconnectRadio(context) else "menunggu pemulihan koneksi"
-        BandOpResult(true, message = "Kunci band dilepas ke semua band; $recon")
+        BandOpResult(true, message = "Lock Band LTE dilepas ke semua band; $recon")
     }
 
     /** Apply RAT preferred-network mode via Settings.Global (exact target). */

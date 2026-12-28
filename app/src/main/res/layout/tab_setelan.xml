@@ -15,19 +15,17 @@
         android:padding="16dp">
 
         <TextView
+        style="@style/ToolbarTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Pengaturan"
-            android:textColor="@color/on_surface"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:text="@string/tab_setelan_text" />
 
         <TextView
             android:id="@+id/tvSetelanSub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Layanan, kredensial, dan preferensi aplikasi"
+            android:text="@string/tab_setelan_tv_setelan_sub"
             android:textColor="@color/muted"
             android:textSize="13sp" />
 
@@ -53,13 +51,13 @@
                     style="@style/SectionHeader"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="LAYANAN &amp; KREDENSIAL" />
+                    android:text="@string/tab_setelan_text_2" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Pengaturan inti yang dipakai bersama oleh semua fitur."
+                    android:text="@string/tab_setelan_text_3"
                     android:textColor="@color/muted"
                     android:textSize="13sp" />
 
@@ -86,7 +84,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Token Bot Telegram"
+                            android:text="@string/tab_setelan_text_4"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -97,7 +95,7 @@
                             android:layout_marginStart="8dp"
                             android:maxWidth="140dp"
                             android:singleLine="true"
-                            android:text="Belum diatur"
+                            android:text="@string/common_not_set"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
 
@@ -114,7 +112,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Dari BotFather"
+                        android:text="@string/tab_setelan_text_5"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -141,7 +139,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Chat ID Telegram"
+                            android:text="@string/tab_setelan_text_6"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -152,7 +150,7 @@
                             android:layout_marginStart="8dp"
                             android:maxWidth="140dp"
                             android:singleLine="true"
-                            android:text="Belum diatur"
+                            android:text="@string/common_not_set"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
 
@@ -169,7 +167,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="ID chat tujuan notifikasi"
+                        android:text="@string/tab_setelan_text_7"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -196,7 +194,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Alamat Layanan AI"
+                            android:text="@string/tab_setelan_text_8"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -208,7 +206,7 @@
                             android:ellipsize="end"
                             android:maxWidth="130dp"
                             android:singleLine="true"
-                            android:text="—"
+                            android:text="@string/common_dash"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
 
@@ -225,7 +223,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Penyedia AI yang kompatibel dengan OpenAI"
+                        android:text="@string/tab_setelan_text_9"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -252,7 +250,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Kunci API AI"
+                            android:text="@string/tab_setelan_text_10"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -263,7 +261,7 @@
                             android:layout_marginStart="8dp"
                             android:maxWidth="140dp"
                             android:singleLine="true"
-                            android:text="Belum diatur"
+                            android:text="@string/common_not_set"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
 
@@ -280,7 +278,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Dipakai untuk Analisa dengan AI"
+                        android:text="@string/tab_setelan_text_11"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -307,7 +305,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Model AI"
+                            android:text="@string/tab_setelan_text_12"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -318,7 +316,7 @@
                             android:layout_marginStart="8dp"
                             android:maxWidth="140dp"
                             android:singleLine="true"
-                            android:text="—"
+                            android:text="@string/common_dash"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
 
@@ -335,7 +333,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Model untuk Analisa dengan AI"
+                        android:text="@string/tab_setelan_text_13"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -362,7 +360,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Password API"
+                            android:text="@string/tab_setelan_text_14"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -373,7 +371,7 @@
                             android:layout_marginStart="8dp"
                             android:maxWidth="140dp"
                             android:singleLine="true"
-                            android:text="—"
+                            android:text="@string/common_dash"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
 
@@ -390,7 +388,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Untuk akses API lokal dan dashboard"
+                        android:text="@string/tab_setelan_text_15"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -408,7 +406,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:text="Tes Telegram" />
+                        android:text="@string/tab_setelan_btn_settings_test_telegram" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSettingsRegenToken"
@@ -417,7 +415,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="Reset Password" />
+                        android:text="@string/tab_setelan_btn_settings_regen_token" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -443,7 +441,7 @@
                     style="@style/SectionHeader"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="APLIKASI" />
+                    android:text="@string/tab_setelan_text_16" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -456,7 +454,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tema"
+                        android:text="@string/tab_setelan_text_17"
                         android:textColor="@color/on_surface"
                         android:textSize="15sp" />
 
@@ -464,7 +462,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Gelap netral dengan aksen biru"
+                        android:text="@string/tab_setelan_text_18"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -475,7 +473,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:minHeight="48dp"
-                    android:text="Mode Teknis"
+                    android:text="@string/tab_setelan_sw_tech_mode"
                     android:textColor="@color/on_surface"
                     android:textSize="15sp" />
 
@@ -483,7 +481,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Menampilkan detail teknis lanjutan seperti perintah AT, daftar alamat API, dan editor JSON."
+                    android:text="@string/tab_setelan_text_19"
                     android:textColor="@color/muted"
                     android:textSize="12sp" />
 
@@ -510,7 +508,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Batas Ukuran Aktivitas"
+                            android:text="@string/tab_setelan_text_20"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -519,7 +517,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="512 KB"
+                            android:text="@string/tab_setelan_tv_log_max_bytes_value"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
 
@@ -536,7 +534,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Riwayat lama dihapus saat melewati batas"
+                        android:text="@string/tab_setelan_text_21"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -563,7 +561,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Jeda Boot"
+                            android:text="@string/tab_setelan_text_22"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -572,7 +570,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="20 detik"
+                            android:text="@string/tab_setelan_tv_boot_delay_value"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
 
@@ -589,7 +587,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Tunggu sebelum agent mulai setelah perangkat menyala"
+                        android:text="@string/tab_setelan_text_23"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -617,7 +615,7 @@
                     style="@style/SectionHeader"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="CADANGAN &amp; KONFIGURASI" />
+                    android:text="@string/tab_setelan_text_24" />
 
                 <LinearLayout
                     android:id="@+id/rowExportConfig"
@@ -642,7 +640,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Ekspor Konfigurasi"
+                            android:text="@string/tab_setelan_text_25"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -658,7 +656,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Simpan semua pengaturan ke file cadangan"
+                        android:text="@string/tab_setelan_text_26"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -685,7 +683,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Impor Konfigurasi"
+                            android:text="@string/tab_setelan_text_27"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -701,7 +699,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Muat pengaturan dari file cadangan"
+                        android:text="@string/tab_setelan_text_28"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -718,13 +716,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="EDITOR JSON (MODE TEKNIS)" />
+                        android:text="@string/tab_setelan_text_29" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Ubah konfigurasi mentah. Tekan Muat untuk mengambil pengaturan saat ini."
+                        android:text="@string/tab_setelan_text_30"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
 
@@ -758,7 +756,7 @@
                             android:minWidth="0dp"
                             android:paddingStart="4dp"
                             android:paddingEnd="4dp"
-                            android:text="Muat"
+                            android:text="@string/tab_setelan_btn_json_load"
                             android:textSize="13sp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -772,7 +770,7 @@
                             android:minWidth="0dp"
                             android:paddingStart="4dp"
                             android:paddingEnd="4dp"
-                            android:text="Simpan"
+                            android:text="@string/common_save"
                             android:textSize="13sp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -785,7 +783,7 @@
                             android:minWidth="0dp"
                             android:paddingStart="4dp"
                             android:paddingEnd="4dp"
-                            android:text="Bawaan"
+                            android:text="@string/tab_setelan_btn_json_default"
                             android:textSize="13sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -813,7 +811,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Kembalikan ke Pengaturan Bawaan"
+                            android:text="@string/tab_setelan_text_31"
                             android:textColor="@color/error"
                             android:textSize="15sp" />
 
@@ -829,7 +827,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Semua pengaturan fitur dikembalikan ke nilai awal"
+                        android:text="@string/tab_setelan_text_32"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -870,7 +868,7 @@
                     <ImageView
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:contentDescription="Logo aplikasi"
+                        android:contentDescription="@string/tab_setelan_text_33"
                         android:src="@drawable/ic_logo_round" />
 
                     <LinearLayout
@@ -884,7 +882,7 @@
                             android:id="@+id/tvSetelanVersion"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Modem Agent"
+                            android:text="@string/app_name"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -893,7 +891,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Agent modem otomatis untuk perangkat Android"
+                            android:text="@string/tab_setelan_text_34"
                             android:textColor="@color/muted"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -922,7 +920,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Pembaruan Aplikasi"
+                            android:text="@string/tab_setelan_text_35"
                             android:textColor="@color/on_surface"
                             android:textSize="15sp" />
 
@@ -938,7 +936,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Periksa pembaruan dan pasang versi terbaru"
+                        android:text="@string/tab_setelan_text_36"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>

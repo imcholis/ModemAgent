@@ -61,7 +61,7 @@ import java.util.Locale
 
 /**
  * Shell 4 tab: Beranda, Menu (direktori manager), Aktivitas (log), Pengaturan
- * (layanan & kredensial global, preferensi aplikasi, cadangan & konfigurasi, tentang).
+ * (layanan & kredensial global, preferensi aplikasi, backup & config, tentang).
  */
 class MainActivity : AppCompatActivity() {
     // top bar
@@ -482,7 +482,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // ---------------- Pengaturan: cadangan & konfigurasi ----------------
+        // ---------------- Pengaturan: backup & config ----------------
         findViewById<View>(R.id.rowExportConfig).setOnClickListener {
             try {
                 exportLauncher.launch("modemagent-config.json")
@@ -509,9 +509,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.rowResetConfig).setOnClickListener {
             ManagerDialogs.confirm(
                 this,
-                "Kembalikan ke pengaturan bawaan?",
-                "Semua pengaturan fitur dikembalikan ke nilai awal. Password API dikembalikan ke default 123456.",
-                "Kembalikan",
+                "Reset ke pengaturan bawaan?",
+                "Pengaturan fitur kembali ke default. Password API jadi 123456.",
+                "Reset",
                 destructive = true
             ) {
                 val next = Config.DEFAULTS.sanitized()
@@ -640,7 +640,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun managerRows(): List<ManagerRow> = listOf(
         ManagerRow.Header("KONEKSI & MODEM"),
-        ManagerRow.Tile("Modem & Pemulihan", R.drawable.ic_refresh, ConnectionManagerActivity::class.java) {
+        ManagerRow.Tile(Copy.AUTO_RECOVERY, R.drawable.ic_refresh, ConnectionManagerActivity::class.java) {
             val c = ConfigStore.get()
             val st = AgentState
             when {
@@ -650,7 +650,7 @@ class MainActivity : AppCompatActivity() {
                 else -> "Memeriksa koneksi…"
             }
         },
-        ManagerRow.Tile("Jaringan & Sinyal", R.drawable.ic_wifi, NetworkSignalActivity::class.java) {
+        ManagerRow.Tile(Copy.NETWORK_SIGNAL, R.drawable.ic_wifi, NetworkSignalActivity::class.java) {
             val st = AgentState
             if (st.operatorName.isBlank() && st.networkType.isBlank()) "Belum ada data jaringan"
             else {
@@ -658,60 +658,60 @@ class MainActivity : AppCompatActivity() {
                 "${st.operatorName.ifBlank { "Operator —" }} · ${networkLabel(st.networkType)}$band"
             }
         },
-        ManagerRow.Tile("Kunci Band LTE", R.drawable.ic_signal, BandLockActivity::class.java) {
+        ManagerRow.Tile(Copy.LOCK_BAND_LTE, R.drawable.ic_signal, BandLockActivity::class.java) {
             val c = ConfigStore.get()
             val st = AgentState
             BandLock.menuStatus(c.bandLockEnabled, c.bandLockBands, st.bandLockState, st.bandLockBackend)
         },
-        ManagerRow.Tile("APN", R.drawable.ic_link, ApnActivity::class.java) {
+        ManagerRow.Tile(Copy.APN_MANAGER, R.drawable.ic_link, ApnActivity::class.java) {
             val st = AgentState
             if (st.apnCount >= 0) "${st.apnOperator.ifBlank { "Operator" }} · ${st.apnCount} APN"
             else "Belum terbaca"
         },
         ManagerRow.Header("PERANGKAT & REMOTE"),
-        ManagerRow.Tile("Sharing USB (Tethering)", R.drawable.ic_usb, TetheringManagerActivity::class.java) {
+        ManagerRow.Tile(Copy.SHARING_USB, R.drawable.ic_usb, TetheringManagerActivity::class.java) {
             val st = AgentState
             val c = ConfigStore.get()
             val t = when (st.tetheringOn) { true -> "Aktif"; false -> "Mati"; null -> "Belum diketahui" }
             val stb = if (!c.stbRoutingEnabled) "" else when {
                 st.tetheringOn != true -> " · STB menunggu"
-                st.stbRouteActive == true -> " · Routing STB aktif"
-                st.stbRouteError.isNotBlank() -> " · Routing STB error"
-                else -> " · Routing STB menunggu"
+                st.stbRouteActive == true -> " · Internet via STB aktif"
+                st.stbRouteError.isNotBlank() -> " · Internet via STB error"
+                else -> " · Internet via STB menunggu"
             }
             "$t · ${if (c.autoTether) "otomatis" else "manual"}$stb"
         },
-        ManagerRow.Tile("ADB & Remote", R.drawable.ic_remote, AdbRemoteActivity::class.java) {
+        ManagerRow.Tile(Copy.ADB_REMOTE, R.drawable.ic_remote, AdbRemoteActivity::class.java) {
             val st = AgentState
             val adb = if (st.adbEnabled == true && st.adbdRunning == true) "Aktif" else "Belum aktif"
             "$adb · port ${ConfigStore.get().adbTcpPort}"
         },
-        ManagerRow.Tile("Baterai & Suhu", R.drawable.ic_battery, PowerManagerActivity::class.java) {
+        ManagerRow.Tile(Copy.POWER_TEMP, R.drawable.ic_battery, PowerManagerActivity::class.java) {
             val st = AgentState
             val bat = if (st.batteryPct >= 0) "${st.batteryPct}%" else "—"
             val cpu = st.cpuTempC?.let { String.format(Locale.US, "%.0f°C", it) } ?: "—"
             "$bat · suhu CPU $cpu"
         },
-        ManagerRow.Tile("Akses API & Dashboard", R.drawable.ic_cloud, ApiManagerActivity::class.java) {
+        ManagerRow.Tile(Copy.HTTP_API_DASHBOARD, R.drawable.ic_cloud, ApiManagerActivity::class.java) {
             val c = ConfigStore.get()
             if (c.httpApiEnabled) "Aktif · port ${c.httpApiPort}" else "Nonaktif"
         },
         ManagerRow.Header("NOTIFIKASI & KEAMANAN"),
-        ManagerRow.Tile("Notifikasi", R.drawable.ic_bell, NotificationManagerActivity::class.java) {
+        ManagerRow.Tile(Copy.NOTIFICATIONS, R.drawable.ic_bell, NotificationManagerActivity::class.java) {
             val c = ConfigStore.get()
             val tg = if (Telegram.isConfigured(c.telegramBotToken, c.telegramChatId)) "Telegram siap" else "Telegram belum diatur"
             "$tg · ${if (c.telegramNotifyEnabled) "aktif" else "nonaktif"}"
         },
-        ManagerRow.Tile("Keamanan & Konflik", R.drawable.ic_shield, SecurityManagerActivity::class.java) {
+        ManagerRow.Tile(Copy.SECURITY_CONFLICT, R.drawable.ic_shield, SecurityManagerActivity::class.java) {
             val c = ConfigStore.get()
             val blokir = if (c.rejectCalls) "Blokir panggilan aktif" else "Blokir panggilan nonaktif"
             "$blokir · AI ${if (c.aiApiKey.isNotBlank()) "siap" else "belum diatur"}"
         },
         ManagerRow.Header("SISTEM"),
-        ManagerRow.Tile("Pembaruan Aplikasi", R.drawable.ic_update, UpdateManagerActivity::class.java) {
+        ManagerRow.Tile(Copy.APP_UPDATE, R.drawable.ic_update, UpdateManagerActivity::class.java) {
             "Versi ${Updater.currentVersionName()}"
         },
-        ManagerRow.Tile("Cek Kesehatan Perangkat", R.drawable.ic_check_circle, DoctorActivity::class.java) {
+        ManagerRow.Tile(Copy.DOCTOR, R.drawable.ic_check_circle, DoctorActivity::class.java) {
             val st = AgentState
             val root = when (st.rootAvailable) {
                 true -> "Root tersedia"
@@ -1087,11 +1087,11 @@ class MainActivity : AppCompatActivity() {
         if (st.apnCount >= 0) {
             tvApnTitle.text = st.apnPreferredName.ifBlank { "APN utama belum dipilih" }
             val guard = when (st.apnGuardState) {
-                "ok" -> "Pemulihan otomatis siap"
+                "ok" -> "Lock APN siap"
                 "missing" -> "APN target belum aktif"
                 "waiting" -> "Menunggu SIM"
-                "error" -> "Pemulihan otomatis bermasalah"
-                else -> "Pemulihan otomatis nonaktif"
+                "error" -> "Lock APN bermasalah"
+                else -> "Lock APN nonaktif"
             }
             tvApnSummary.text = "${st.apnCount} APN · $guard"
         } else {

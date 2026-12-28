@@ -30,6 +30,7 @@ import com.modemagent.core.AgentState
 import com.modemagent.core.Config
 import com.modemagent.core.ConfigStore
 import com.modemagent.sys.Shell
+import com.modemagent.ui.UiTints
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -453,9 +454,7 @@ abstract class BaseManagerActivity : AppCompatActivity() {
             isChecked = checked
             minimumWidth = dp(48)
             minimumHeight = dp(48)
-            val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-            thumbTintList = ColorStateList(states, intArrayOf(color(R.color.on_primary), color(R.color.muted)))
-            trackTintList = ColorStateList(states, intArrayOf(color(R.color.primary), color(R.color.outline)))
+            UiTints.applySwitch(this, this@BaseManagerActivity)
             setOnCheckedChangeListener { _, isChecked -> onChanged(isChecked) }
         }
         holder.addView(sw, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))

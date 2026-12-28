@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import android.text.InputType
 import com.modemagent.core.AgentState
@@ -8,11 +9,11 @@ import com.modemagent.sys.AdbHealth
 import com.modemagent.sys.RadioInfo
 import com.google.android.material.button.MaterialButton
 
-/** Manager ADB & Remote: perbaikan ADB, ADB lewat jaringan, kunci akses, scrcpy. */
+/** Manager ADB & Remote: perbaikan ADB, ADB TCP, kunci akses, Remote scrcpy. */
 class AdbRemoteActivity : BaseManagerActivity() {
     private var btnTcp: MaterialButton? = null
 
-    override fun title(): String = "ADB & Remote"
+    override fun title(): String = Copy.ADB_REMOTE
 
     override fun refreshLive() {
         val on = AgentState.adbTcpListening == true
@@ -44,7 +45,7 @@ class AdbRemoteActivity : BaseManagerActivity() {
                 else -> "Belum diketahui"
             }
         }
-        detailRow(status, "ADB Lewat Jaringan") {
+        detailRow(status, "ADB TCP") {
             val port = ConfigStore.get().adbTcpPort
             when {
                 port <= 0 -> "Nonaktif"
@@ -78,9 +79,9 @@ class AdbRemoteActivity : BaseManagerActivity() {
                         if (port <= 0) {
                             toast("Atur Port ADB TCP terlebih dahulu (bukan 0)")
                         } else {
-                            runTask(label = "Mengaktifkan ADB lewat jaringan…", block = {
+                            runTask(label = "Mengaktifkan ADB TCP…", block = {
                                 val ok = AdbHealth.ensureTcpAdb(port)
-                                if (ok) "ADB lewat jaringan aktif di port $port" else "Gagal mengaktifkan ADB di port $port"
+                                if (ok) "ADB TCP aktif di port $port" else "Gagal mengaktifkan ADB di port $port"
                             }, onDone = { msg -> toast(msg) })
                         }
                     }
@@ -90,11 +91,11 @@ class AdbRemoteActivity : BaseManagerActivity() {
         btnTcp = adbButtons.getOrNull(1)
         refreshLive()
 
-        val cfg = card("Penjagaan & Port")
-        switchSave(cfg, "Jaga ADB Tetap Aktif", "Pulihkan ADB otomatis bila terputus", c.adbWatchdog) { cfg, on ->
+        val cfg = card("Watchdog & Port")
+        switchSave(cfg, "Watchdog ADB", "Pulihkan ADB otomatis bila terputus", c.adbWatchdog) { cfg, on ->
             cfg.copy(adbWatchdog = on)
         }
-        row(cfg, "Port ADB TCP", "Port untuk ADB lewat jaringan", {
+        row(cfg, "Port ADB TCP", "Port untuk ADB TCP", {
             val p = ConfigStore.get().adbTcpPort
             if (p == 0) "Nonaktif" else "$p"
         }) {
@@ -135,7 +136,7 @@ class AdbRemoteActivity : BaseManagerActivity() {
             infoRow(key, "Alternatif lewat API", mono = true) { "POST /adbkey dengan header X-Password dan isi kunci publik satu baris" }
         }
 
-        val scr = card("Kontrol Layar dari Laptop", "Kontrol HP dari laptop lewat STB.")
+        val scr = card(Copy.REMOTE_SCRCPY, "Kontrol layar HP dari laptop lewat STB.")
         detailRow(scr, "Host") { RadioInfo.lanIp() }
         detailRow(scr, "Port") {
             ConfigStore.get().adbTcpPort.takeIf { it > 0 }?.toString() ?: "Nonaktif"
@@ -159,7 +160,7 @@ class AdbRemoteActivity : BaseManagerActivity() {
 
     private fun laptopCommands(): String {
         val port = ConfigStore.get().adbTcpPort
-        if (port <= 0) return "ADB TCP nonaktif (Port 0).\nAtur port 1024–65535 di atas untuk memakai scrcpy."
+        if (port <= 0) return "ADB TCP nonaktif (port 0).\nAtur port 1024–65535 untuk memakai scrcpy."
         val host = RadioInfo.lanIp()
         return "adb connect $host:$port\nscrcpy -s $host:$port --force-adb-forward"
     }

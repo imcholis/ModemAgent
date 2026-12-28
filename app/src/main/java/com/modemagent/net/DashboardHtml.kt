@@ -35,7 +35,7 @@ object DashboardHtml {
 <meta name="color-scheme" content="dark">
 <title>Modem Agent</title>
 <style>
-:root{--bg:#0d0f12;--surface:#161a1f;--surface2:#1f252c;--outline:#2d343d;--control:#6b7684;--text:#f3f5f7;--muted:#9aa4b2;--primary:#2f7df6;--primaryStrong:#2563eb;--secondary:#7ab0ff;--success:#34d399;--warning:#fbbf24;--error:#f87171;--radius:16px;--radiusSm:12px}
+:root{--bg:#0d0f12;--surface:#161a1f;--surfaceVariant:#1f252c;--outline:#2d343d;--control:#6b7684;--text:#f3f5f7;--muted:#9aa4b2;--primary:#2f7df6;--primaryDark:#2563eb;--secondary:#7ab0ff;--secondaryDark:#2563eb;--onPrimary:#ffffff;--onSecondary:#081018;--success:#34d399;--warning:#fbbf24;--error:#f87171;--radius:16px;--radiusSm:12px}
 *{box-sizing:border-box}
 html{font-size:16px;scroll-padding-top:64px}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -49,13 +49,13 @@ button,input,select,textarea{font:inherit;color:var(--text)}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
-.skip{position:absolute;left:-999px;top:8px;background:var(--primaryStrong);color:#fff;padding:10px 14px;border-radius:8px;z-index:100}
+.skip{position:absolute;left:-999px;top:8px;background:var(--primaryDark);color:var(--onPrimary);padding:10px 14px;border-radius:8px;z-index:100}
 .skip:focus{left:8px}
 .muted{color:var(--muted);font-size:12.5px}
 .small{font-size:12px}
 .mono,pre,code{font-family:"Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace}
-pre{margin:8px 0 0;padding:12px;background:var(--surface2);border:1px solid var(--outline);border-radius:var(--radiusSm);white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--muted);max-height:320px;overflow:auto}
-code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:12px}
+pre{margin:8px 0 0;padding:12px;background:var(--surfaceVariant);border:1px solid var(--outline);border-radius:var(--radiusSm);white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--muted);max-height:320px;overflow:auto}
+code{background:var(--surfaceVariant);padding:1px 5px;border-radius:5px;font-size:12px}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .loginCard{width:min(420px,100%);background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius);padding:24px;display:grid;gap:12px}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 16px;background:rgba(13,15,18,.96);border-bottom:1px solid var(--outline)}
@@ -70,8 +70,8 @@ code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:12px
 .shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:0;min-height:calc(100vh - 56px)}
 .nav{position:sticky;top:56px;align-self:start;padding:12px 10px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 56px);overflow:auto;border-right:1px solid var(--outline);background:var(--surface)}
 .nav button{background:transparent;border:1px solid transparent;border-radius:10px;padding:10px 12px;text-align:left;color:var(--muted);min-height:44px;font-weight:600;transition:background .18s ease,color .18s ease,border-color .18s ease}
-.nav button:hover{background:var(--surface2);color:var(--text)}
-.nav button[aria-current="page"]{background:var(--primaryStrong);color:#fff;border-color:var(--primaryStrong)}
+.nav button:hover{background:var(--surfaceVariant);color:var(--text)}
+.nav button[aria-current="page"]{background:var(--primaryDark);color:var(--onPrimary);border-color:var(--primaryDark)}
 .content{padding:16px 18px 48px;max-width:1180px;width:100%;margin:0 auto;min-width:0}
 .panel{display:grid;gap:12px}
 .card{background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius);padding:16px}
@@ -83,23 +83,23 @@ code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:12px
 .heroTitle{font-size:22px;font-weight:700}
 .grid{display:grid;gap:12px}
 .kpis{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.kpi{background:var(--surface2);border:1px solid var(--outline);border-radius:var(--radiusSm);padding:10px 12px}
+.kpi{background:var(--surfaceVariant);border:1px solid var(--outline);border-radius:var(--radiusSm);padding:10px 12px}
 .kpi b{display:block;font-size:16px;margin-top:2px;word-break:break-word}
 .kpi .muted{font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:var(--surface2);border:1px solid var(--outline);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted)}
+.chip{background:var(--surfaceVariant);border:1px solid var(--outline);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted)}
 .chip.ok{border-color:rgba(52,211,153,.45);color:var(--success)}
 .chip.bad{border-color:rgba(248,113,113,.5);color:var(--error)}
 .chip.warn{border-color:rgba(251,191,36,.5);color:var(--warning)}
-.badge{display:inline-block;background:var(--surface2);border:1px solid var(--outline);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--muted);margin-left:4px}
+.badge{display:inline-block;background:var(--surfaceVariant);border:1px solid var(--outline);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--muted);margin-left:4px}
 .badge.ok{color:var(--success);border-color:rgba(52,211,153,.45)}
 .badge.bad{color:var(--error);border-color:rgba(248,113,113,.5)}
 .badge.warn{color:var(--warning);border-color:rgba(251,191,36,.5)}
-.btn{background:var(--surface2);color:var(--text);border:1px solid var(--control);border-radius:var(--radiusSm);padding:10px 14px;font-weight:600;font-size:13px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .18s ease,border-color .18s ease,opacity .18s ease}
-.btn:hover{background:#28303a}
-.btn.primary{background:var(--primaryStrong);border-color:var(--primaryStrong);color:#fff}
-.btn.primary:hover{background:#1d4ed8}
-.btn.danger{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.55);color:#fecaca}
+.btn{background:var(--surfaceVariant);color:var(--text);border:1px solid var(--control);border-radius:var(--radiusSm);padding:10px 14px;font-weight:600;font-size:13px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .18s ease,border-color .18s ease,opacity .18s ease}
+.btn:hover{background:var(--outline)}
+.btn.primary{background:var(--primaryDark);border-color:var(--primaryDark);color:var(--onPrimary)}
+.btn.primary:hover{background:var(--primary)}
+.btn.danger{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.55);color:var(--error)}
 .btn.danger:hover{background:rgba(248,113,113,.22)}
 .btn.small{min-height:44px;padding:8px 12px;font-size:12px;border-radius:10px}
 .btn.icon{padding:8px 10px}
@@ -108,7 +108,7 @@ code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:12px
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .field{display:grid;gap:5px;font-size:13px;color:var(--muted);min-width:0}
 .field b,.field span.lbl{color:var(--text);font-weight:600;font-size:13px}
-input[type=text],input[type=password],input[type=number],input[type=url],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--control);border-radius:10px;padding:10px 12px;min-height:44px;font-size:15px;color:var(--text);transition:border-color .18s ease,box-shadow .18s ease}
+input[type=text],input[type=password],input[type=number],input[type=url],select,textarea{width:100%;background:var(--surfaceVariant);border:1px solid var(--control);border-radius:10px;padding:10px 12px;min-height:44px;font-size:15px;color:var(--text);transition:border-color .18s ease,box-shadow .18s ease}
 textarea{min-height:110px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,125,246,.22)}
 input[type=checkbox]{width:20px;height:20px;min-height:20px;accent-color:var(--primary)}
@@ -120,7 +120,7 @@ label.switchRow,label.checkRow{cursor:pointer}
 .check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text);min-height:44px;cursor:pointer}
 .formGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px;margin-top:4px}
 .formGrid .full{grid-column:1/-1}
-.item{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;background:var(--surface2);border:1px solid var(--outline);border-radius:var(--radiusSm);padding:10px 12px;margin-top:8px}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;background:var(--surfaceVariant);border:1px solid var(--outline);border-radius:var(--radiusSm);padding:10px 12px;margin-top:8px}
 .itemMain{min-width:0;display:grid;gap:3px}
 .itemMain b{font-size:14px;word-break:break-word}
 .itemMain .muted{word-break:break-word}
@@ -128,7 +128,7 @@ label.switchRow,label.checkRow{cursor:pointer}
 .list{display:grid;gap:0}
 .checkRow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(45,52,61,.45)}
 .checkRow:last-child{border-bottom:0}
-.checkRow .mark{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--surface2);border:1px solid var(--outline)}
+.checkRow .mark{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--surfaceVariant);border:1px solid var(--outline)}
 .checkRow .mark.ok{color:var(--success);border-color:rgba(52,211,153,.5)}
 .checkRow .mark.bad{color:var(--error);border-color:rgba(248,113,113,.55)}
 .checkRow .mark.off{color:var(--muted)}
@@ -146,10 +146,10 @@ label.switchRow,label.checkRow{cursor:pointer}
 .logEntry .lm{word-break:break-word;min-width:0}
 .logEntry.raw .lm{font-family:"Fira Code",ui-monospace,monospace;font-size:12px;color:var(--muted)}
 .toasts{position:fixed;right:14px;bottom:14px;z-index:70;display:grid;gap:8px;max-width:min(360px,calc(100vw - 28px))}
-.toast{background:var(--surface2);border:1px solid var(--outline);border-left:4px solid var(--primary);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35);word-break:break-word}
+.toast{background:var(--surfaceVariant);border:1px solid var(--outline);border-left:4px solid var(--primary);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35);word-break:break-word}
 .toast.ok{border-left-color:var(--success)}
 .toast.err{border-left-color:var(--error)}
-.busy{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;background:var(--primaryStrong);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.busy{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;background:var(--primaryDark);color:var(--onPrimary);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .dlg{border:1px solid var(--outline);border-radius:var(--radius);background:var(--surface);color:var(--text);padding:0;width:min(540px,calc(100vw - 24px));max-height:92vh}
 .dlg::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}
 .dlgBody{padding:18px;display:grid;gap:10px;overflow:auto;max-height:86vh}
@@ -161,9 +161,9 @@ label.switchRow,label.checkRow{cursor:pointer}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .nowrap{white-space:nowrap}
 .right{text-align:right}
-.warnBox{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);border-radius:12px;padding:10px 12px;color:#fde68a;font-size:12.5px;margin-top:8px}
-.okBox{border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.08);border-radius:12px;padding:10px 12px;color:#a7f3d0;font-size:12.5px;margin-top:8px}
-.errBox{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);border-radius:12px;padding:10px 12px;color:#fecaca;font-size:12.5px;margin-top:8px}
+.warnBox{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);border-radius:12px;padding:10px 12px;color:var(--warning);font-size:12.5px;margin-top:8px}
+.okBox{border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.08);border-radius:12px;padding:10px 12px;color:var(--success);font-size:12.5px;margin-top:8px}
+.errBox{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);border-radius:12px;padding:10px 12px;color:var(--error);font-size:12.5px;margin-top:8px}
 @media (max-width:760px){
  html{scroll-padding-top:124px}
  .shell{grid-template-columns:1fr}
@@ -211,7 +211,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
   <button data-tab="jaringan">Jaringan</button>
   <button data-tab="apn">APN</button>
   <button data-tab="band">Band</button>
-  <button data-tab="tethering">Tethering &amp; STB</button>
+  <button data-tab="tethering">Sharing USB &amp; STB</button>
   <button data-tab="adb">ADB &amp; Remote</button>
   <button data-tab="baterai">Baterai</button>
   <button data-tab="notifikasi">Notifikasi</button>
@@ -263,7 +263,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
     <div class="inlineMsg" id="ratMsg"></div>
    </div>
    <div class="card">
-    <h2>Kunci Jaringan, SIM &amp; Kuota</h2>
+    <h2>LTE Guard, SIM &amp; Kuota</h2>
     <div id="netForm" class="formGrid"></div>
     <div class="btnRow"><button class="btn primary" id="btnNetSave">Simpan Pengaturan</button><button class="btn" id="btnGuardApply">Terapkan Guard Sekarang</button></div>
     <div class="inlineMsg" id="netMsg"></div>
@@ -279,10 +279,10 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
     <div class="btnRow">
      <button class="btn primary" id="btnApnAdd">Tambah APN</button>
      <button class="btn" id="btnApnRefresh">Muat Ulang</button>
-     <button class="btn" id="btnApnBackup">Buat Cadangan</button>
-     <button class="btn" id="btnApnRestore">Pulihkan Cadangan</button>
-     <button class="btn" id="btnApnExport">Ekspor Cadangan</button>
-     <button class="btn" id="btnApnImport">Impor Cadangan</button>
+     <button class="btn" id="btnApnBackup">Backup</button>
+     <button class="btn" id="btnApnRestore">Restore Backup</button>
+     <button class="btn" id="btnApnExport">Ekspor Backup</button>
+     <button class="btn" id="btnApnImport">Impor Backup</button>
      <input type="file" id="apnFile" accept="application/json,text/*" hidden>
     </div>
     <div class="inlineMsg" id="apnMsg"></div>
@@ -290,7 +290,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
    <div class="card"><h2>Daftar APN</h2><div id="apnList" class="list">—</div></div>
    <div class="card"><h2>Preset Operator</h2><div class="muted">Pilih preset untuk mengisi form APN (belum tersimpan sampai Anda menekan Simpan).</div><div id="apnPresetsBox" class="btnRow"></div></div>
    <div class="card">
-    <h2>Pemulihan APN Otomatis</h2>
+    <h2>Lock APN</h2>
     <div id="apnGuardForm" class="formGrid"></div>
     <div class="btnRow"><button class="btn primary" id="btnApnGuardSave">Simpan Guard</button></div>
     <div class="inlineMsg" id="apnGuardMsg"></div>
@@ -299,9 +299,9 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 
   <section class="panel" id="tab-band" hidden>
    <div class="card">
-    <h2>Status Kunci Band</h2>
+    <h2>Status Lock Band LTE</h2>
     <div id="bandInfo" class="grid kpis">—</div>
-    <div class="warnBox">Kunci band LTE eksperimental: sinyal bisa hilang sementara. Pemulihan aman melepas kunci otomatis bila internet mati.</div>
+    <div class="warnBox">Lock Band LTE eksperimental: sinyal bisa hilang sementara. Fail-safe melepas kunci otomatis bila internet mati.</div>
    </div>
    <div class="card">
     <h2>Pilih Band LTE</h2>
@@ -312,7 +312,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
    </div>
    <div class="card"><h2>Preset Cepat</h2><div id="bandPresetsBox" class="btnRow"></div></div>
    <div class="card">
-    <h2>Pengaturan Kunci Band</h2>
+    <h2>Pengaturan Lock Band LTE</h2>
     <div id="bandForm" class="formGrid"></div>
     <div class="btnRow"><button class="btn primary" id="btnBandSave">Simpan Pengaturan</button></div>
     <div class="inlineMsg" id="bandMsg2"></div>
@@ -321,7 +321,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 
   <section class="panel" id="tab-tethering" hidden>
    <div class="card">
-    <h2>Sharing USB (Tethering)</h2>
+    <h2>Sharing USB</h2>
     <div id="tethInfo" class="grid kpis">—</div>
     <div class="btnRow"><button class="btn primary" id="btnTethEnsure">Pastikan Aktif</button><button class="btn" id="btnTethRestart">Mulai Ulang</button><button class="btn" id="btnTethRefresh">Muat Ulang</button></div>
     <div class="inlineMsg" id="tethMsg"></div>
@@ -331,7 +331,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
     <h2>Internet via STB (khusus app)</h2>
     <div id="stbInfo" class="grid kpis">—</div>
     <div class="warnBox">Hanya app ini yang lewat STB. Butuh root, Sharing USB aktif, dan STB yang sudah menjalankan inject. Tailscale di STB wajib OFF (route 192.168.42.0/24). Fitur ini tidak mengubah pengaturan STB.</div>
-    <label class="switchRow" style="margin-top:10px"><span class="swText"><b>Aktifkan Routing STB</b><span class="muted">Hanya app ini; app lain tetap seluler</span></span><input type="checkbox" id="chkStbEnabled"></label>
+    <label class="switchRow" style="margin-top:10px"><span class="swText"><b>Aktifkan Internet via STB</b><span class="muted">Hanya app ini; app lain tetap seluler</span></span><input type="checkbox" id="chkStbEnabled"></label>
     <div class="btnRow"><button class="btn" id="btnStbReapply">Terapkan Ulang</button><button class="btn danger" id="btnStbCleanup">Bersihkan Rule</button></div>
     <div class="inlineMsg" id="stbMsg"></div>
    </div>
@@ -353,7 +353,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
     <div class="inlineMsg" id="adbKeyMsg"></div>
    </div>
    <div class="card">
-    <h2>Kontrol Layar dari Laptop</h2>
+    <h2>Remote scrcpy</h2>
     <div class="muted" id="adbRemoteNote">—</div>
     <pre id="adbCmds">—</pre>
     <div class="btnRow"><button class="btn" id="btnAdbCopy">Salin Perintah</button></div>
@@ -391,15 +391,15 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
    </div>
    <div class="card">
     <h2>Konflik Lama</h2>
-    <div class="muted">Cari script/modul/aplikasi/pengaturan lama yang bentrok. Pembersihan memindahkan file ke folder cadangan dan menonaktifkan item terpilih.</div>
+    <div class="muted">Cari script/modul/aplikasi/pengaturan lama yang bentrok. Pembersihan memindahkan file ke folder backup dan menonaktifkan item terpilih.</div>
     <div class="btnRow"><button class="btn primary" id="btnSecScan">Cari Konflik</button><button class="btn danger" id="btnSecTakeoverAll">Nonaktifkan Semua</button><button class="btn danger" id="btnSecTakeoverSelected">Nonaktifkan Terpilih</button></div>
     <div id="securityResult" class="list" style="margin-top:8px"></div>
    </div>
    <div class="card">
-    <h2>Analisa dengan AI (BYOK)</h2>
+    <h2>AI Scan (BYOK)</h2>
     <div class="warnBox">Data perangkat (settings, isi script, modul, daftar package) dikirim ke layanan AI milik Anda. Gunakan endpoint HTTPS yang tepercaya; isi script bisa memuat informasi sensitif.</div>
     <div id="aiForm" class="formGrid" style="margin-top:8px"></div>
-    <div class="btnRow"><button class="btn primary" id="btnAiSave">Simpan Kredensial AI</button><button class="btn" id="btnSecAiScan">Mulai Analisa AI</button></div>
+    <div class="btnRow"><button class="btn primary" id="btnAiSave">Simpan Kredensial AI</button><button class="btn" id="btnSecAiScan">Mulai AI Scan</button></div>
     <div class="inlineMsg" id="aiMsg"></div>
    </div>
   </section>
@@ -857,53 +857,53 @@ function ensureConfig(force) {
 }
 
 var RECOVERY_SCHEMA = [
-  {k: 'hosts', label: 'Server Pemeriksaan', type: 'hosts', full: true, hint: 'Pisahkan beberapa alamat dengan koma (ICMP/TCP 443).'},
+  {k: 'hosts', label: 'Host Probe', type: 'hosts', full: true, hint: 'Pisahkan beberapa alamat dengan koma (ICMP/TCP 443).'},
   {k: 'probeIntervalMs', label: 'Jeda Cek Koneksi (detik)', type: 'seconds', min: 1, max: 3600},
   {k: 'probeTimeoutMs', label: 'Batas Waktu Cek (ms)', type: 'number', min: 500, max: 30000, int: true, hint: '500–30000 ms (1000 = 1 detik)'},
   {k: 'failuresBeforeRefresh', label: 'Gagal Sebelum Pemulihan', type: 'number', min: 1, max: 20, int: true},
   {k: 'airplaneMode', label: 'Versi Auto Mode Pesawat', type: 'select', options: [['v1', 'V1 — standar (Android 7)'], ['v2', 'V2 — alternatif (Android 8+)']]},
   {k: 'airplaneHoldMs', label: 'Durasi Mode Pesawat (ms)', type: 'number', min: 500, max: 60000, int: true, hint: '500–60000 ms'},
   {k: 'dataWaitMs', label: 'Waktu Tunggu Data (detik)', type: 'seconds', min: 1, max: 120},
-  {k: 'tetherWaitMs', label: 'Waktu Tunggu Tethering (detik)', type: 'seconds', min: 1, max: 60},
+  {k: 'tetherWaitMs', label: 'Waktu Tunggu Sharing USB (detik)', type: 'seconds', min: 1, max: 60},
   {k: 'refreshAttempts', label: 'Percobaan Pemulihan', type: 'number', min: 1, max: 10, int: true},
   {k: 'postRefreshBackoffMs', label: 'Jeda Antar Percobaan (detik)', type: 'seconds', min: 1, max: 300},
-  {k: 'escalateReboot', label: 'Mulai Ulang Jika Gagal Total', type: 'switch', hint: 'Reboot otomatis saat semua percobaan pemulihan gagal'},
-  {k: 'autoReboot', label: 'Mulai Ulang Otomatis Harian', type: 'switch', hint: 'Reboot sesuai jadwal di bawah'},
-  {k: 'rebootHour', label: 'Jadwal Mulai Ulang', type: 'select', numeric: true, options: REBOOT_HOUR_OPTIONS},
-  {k: 'rebootCooldownMs', label: 'Jeda Antar Mulai Ulang (menit)', type: 'minutes', min: 1, max: 1440},
+  {k: 'escalateReboot', label: 'Auto Reboot Jika Gagal', type: 'switch', hint: 'Reboot otomatis saat semua percobaan pemulihan gagal'},
+  {k: 'autoReboot', label: 'Auto Reboot Harian', type: 'switch', hint: 'Reboot sesuai jadwal di bawah'},
+  {k: 'rebootHour', label: 'Jadwal Auto Reboot', type: 'select', numeric: true, options: REBOOT_HOUR_OPTIONS},
+  {k: 'rebootCooldownMs', label: 'Jeda Auto Reboot (menit)', type: 'minutes', min: 1, max: 1440},
   {k: 'quietHoursEnabled', label: 'Jam Tenang', type: 'switch', hint: 'Tidak memulihkan/reboot otomatis; pengecekan tetap berjalan'},
   {k: 'quietStartHour', label: 'Jam Tenang Mulai', type: 'select', numeric: true, options: HOURS_0_23},
   {k: 'quietEndHour', label: 'Jam Tenang Selesai', type: 'select', numeric: true, options: HOURS_1_24}
 ];
 var NET_SCHEMA = [
-  {k: 'lteGuardEnabled', label: 'Kunci Mode Jaringan', type: 'switch', hint: 'Jaga mode jaringan sesuai mode RAT yang tersimpan'},
+  {k: 'lteGuardEnabled', label: 'LTE Guard', type: 'switch', hint: 'Jaga mode jaringan sesuai mode RAT yang tersimpan'},
   {k: 'dataSimIndex', label: 'SIM untuk Data', type: 'select', numeric: true, options: [[-1, 'Otomatis'], [0, 'SIM 1'], [1, 'SIM 2']]},
   {k: 'dataQuotaMb', label: 'Kuota Bulanan (MB)', type: 'number', min: 0, max: 1000000, int: true, hint: '0 = tanpa batas'},
   {k: 'dataAlertPct', label: 'Ambang Peringatan Kuota (%)', type: 'number', min: 10, max: 95, int: true},
   {k: 'dataAlertEnabled', label: 'Peringatan Kuota Aktif', type: 'switch'}
 ];
 var APN_GUARD_SCHEMA = [
-  {k: 'enabled', label: 'Aktifkan Pemulihan APN Otomatis', type: 'switch', full: true},
+  {k: 'enabled', label: 'Aktifkan Lock APN', type: 'switch', full: true},
   {k: 'name', label: 'Nama APN Target', type: 'text'},
   {k: 'apn', label: 'APN Target', type: 'text'},
   {k: 'type', label: 'Tipe APN', type: 'text', hint: 'mis. default,supl'},
   {k: 'numeric', label: 'Numeric Operator', type: 'text', hint: '5–6 digit, mis. 51010'}
 ];
 var BAND_SCHEMA = [
-  {k: 'bandLockReapply', label: 'Pulihkan Kunci Otomatis', type: 'switch', hint: 'Terapkan ulang kunci bila modem pindah ke band di luar pilihan'},
-  {k: 'bandLockBackend', label: 'Metode Kunci Band', type: 'select', options: [['auto', 'Otomatis (deteksi perangkat)'], ['engineer', 'Menu MTK / EngineerMode (manual)'], ['at', 'Perintah AT (khusus teknisi)'], ['settings', 'Nonaktif (hanya mode jaringan)']]},
-  {k: 'bandLockFailSafeMs', label: 'Pemulihan Aman Otomatis (detik)', type: 'seconds', min: 5, max: 300},
+  {k: 'bandLockReapply', label: 'Auto Reapply', type: 'switch', hint: 'Terapkan ulang kunci bila modem pindah ke band di luar pilihan'},
+  {k: 'bandLockBackend', label: 'Metode Lock Band LTE', type: 'select', options: [['auto', 'Otomatis (deteksi perangkat)'], ['engineer', 'Menu MTK / EngineerMode (manual)'], ['at', 'Perintah AT (khusus teknisi)'], ['settings', 'Nonaktif (hanya mode jaringan)']]},
+  {k: 'bandLockFailSafeMs', label: 'Fail-safe (detik)', type: 'seconds', min: 5, max: 300},
   {k: 'bandAtLockCmd', label: 'Perintah AT Kunci', type: 'text', full: true, hint: 'Placeholder: {bands}, {mask}, {hexmask} — kosongkan bila tidak yakin'},
   {k: 'bandAtResetCmd', label: 'Perintah AT Reset', type: 'text', full: true, hint: 'mis. AT+EBAND=0xFFFF'}
 ];
 var TETH_SCHEMA = [
-  {k: 'autoTether', label: 'Sharing USB Otomatis', type: 'switch', hint: 'Nyalakan saat pemulihan dan jaga tetap aktif'},
-  {k: 'tetherWaitMs', label: 'Waktu Tunggu Tethering (detik)', type: 'seconds', min: 1, max: 60},
-  {k: 'tetherStallRecover', label: 'Pulihkan Otomatis Jika Macet', type: 'switch', hint: 'Mulai ulang sharing USB bila data tidak bergerak'},
-  {k: 'tetherStallMin', label: 'Lama Macet Sebelum Dipulihkan (menit)', type: 'number', min: 1, max: 120, int: true}
+  {k: 'autoTether', label: 'Auto Tethering', type: 'switch', hint: 'Nyalakan saat pemulihan dan jaga tetap aktif'},
+  {k: 'tetherWaitMs', label: 'Waktu Tunggu Sharing USB (detik)', type: 'seconds', min: 1, max: 60},
+  {k: 'tetherStallRecover', label: 'Auto Restart Jika Macet', type: 'switch', hint: 'Mulai ulang sharing USB bila data tidak bergerak'},
+  {k: 'tetherStallMin', label: 'Lama Macet Sebelum Restart (menit)', type: 'number', min: 1, max: 120, int: true}
 ];
 var ADB_SCHEMA = [
-  {k: 'adbWatchdog', label: 'Jaga ADB Tetap Aktif', type: 'switch', hint: 'Pulihkan ADB otomatis bila terputus'},
+  {k: 'adbWatchdog', label: 'Watchdog ADB', type: 'switch', hint: 'Pulihkan ADB otomatis bila terputus'},
   {k: 'adbTcpPort', label: 'Port ADB TCP', type: 'number', min: 0, max: 65535, int: true, hint: '5555 (0 = nonaktif; atau 1024–65535)'}
 ];
 var POWER_SCHEMA = [
@@ -912,7 +912,7 @@ var POWER_SCHEMA = [
   {k: 'batteryLowPct', label: 'Mulai Mengisi Lagi Di (%)', type: 'number', min: 5, max: 95, int: true},
   {k: 'batteryCheckIntervalMs', label: 'Interval Cek Baterai (detik)', type: 'seconds', min: 5, max: 3600},
   {k: 'thermalLimitC', label: 'Batas Suhu CPU (°C)', type: 'number', min: 40, max: 95, int: true},
-  {k: 'thermalPause', label: 'Jeda Pemulihan Saat Panas', type: 'switch'},
+  {k: 'thermalPause', label: 'Jeda Auto Recovery Saat Panas', type: 'switch'},
   {k: 'powerSaverOnBoot', label: 'Hemat Daya Saat Menyala', type: 'switch', hint: 'Matikan Wi-Fi, Bluetooth, dan lokasi sekali saat boot'},
   {k: 'batteryAlertEnabled', label: 'Peringatan Baterai Rendah & Charger Dicabut', type: 'switch'},
   {k: 'batteryAlertLowPct', label: 'Batas Baterai Rendah (%)', type: 'number', min: 5, max: 95, int: true},
@@ -934,8 +934,8 @@ var AI_SCHEMA = [
   {k: 'aiApiKey', label: 'Kunci API AI', type: 'password', full: true, placeholder: 'Kosongkan jika tidak diubah'}
 ];
 var GENERAL_SCHEMA = [
-  {k: 'httpApiEnabled', label: 'Aktifkan Server API Lokal', type: 'switch', full: true},
-  {k: 'httpApiPort', label: 'Port Server API', type: 'number', min: 1024, max: 65535, int: true, hint: '1024–65535; perubahan memicu restart server'},
+  {k: 'httpApiEnabled', label: 'Aktifkan HTTP API', type: 'switch', full: true},
+  {k: 'httpApiPort', label: 'Port HTTP API', type: 'number', min: 1024, max: 65535, int: true, hint: '1024–65535; perubahan memicu restart server'},
   {k: 'techMode', label: 'Mode Teknis', type: 'switch'},
   {k: 'bootDelayMs', label: 'Jeda Boot (detik)', type: 'seconds', min: 0, max: 300},
   {k: 'logMaxBytes', label: 'Batas Ukuran Log (KB)', type: 'kb', min: 16, max: 10240}
@@ -1317,7 +1317,7 @@ function renderNetworkInfo(n) {
     kpiHtml('Alamat IP', n.mobileIp || '—', n.ipChangedAt ? ('berubah ' + fmtAgo(n.ipChangedAt)) : ''),
     kpiHtml('Pemakaian Data', quotaText, n.dataUsageMonth ? ('bulan ' + n.dataUsageMonth) : ''),
     kpiHtml('Kuota', n.dataQuotaMb > 0 ? (fmtNum(n.dataQuotaMb) + ' MB') : 'Tanpa batas', 'Ambang ' + n.dataAlertPct + '% · ' + (n.dataAlertEnabled ? 'aktif' : 'nonaktif')),
-    kpiHtml('Kunci Mode Jaringan', guardText, ''),
+    kpiHtml('LTE Guard', guardText, ''),
     kpiHtml('SIM untuk Data', simSelect, '')
   ].join('');
   var hist = n.ipHistory || [];
@@ -1369,8 +1369,8 @@ function matchesGuard(apn, g) {
   return true;
 }
 function apnGuardStateLabel(s) {
-  var m = {ok: 'Pemulihan otomatis siap', missing: 'APN target belum aktif', waiting: 'Menunggu SIM', error: 'Pemulihan otomatis bermasalah'};
-  return m[s] || 'Pemulihan otomatis nonaktif';
+  var m = {ok: 'Lock APN siap', missing: 'APN target belum aktif', waiting: 'Menunggu SIM', error: 'Lock APN bermasalah'};
+  return m[s] || 'Lock APN nonaktif';
 }
 function renderApnSummary(a) {
   var pref = a.preferred;
@@ -1391,8 +1391,8 @@ function renderApnSummary(a) {
     kpiHtml('Operator', a.operator || '—', a.numeric || ''),
     kpiHtml('APN Utama', pref ? pref.name : 'Belum dipilih', pref ? pref.apn : ''),
     kpiHtml('Jumlah APN', (a.apns || []).length + ' APN', 'Sumber: ' + (a.source === 'provider' ? 'sistem' : (a.source === 'root' ? 'akses root' : '—'))),
-    kpiHtml('Cadangan', a.backupAt > 0 ? (a.backupCount + ' APN') : 'Belum ada', a.backupAt > 0 ? fmtAgo(a.backupAt) : ''),
-    kpiHtml('Pemulihan Otomatis', a.guardEnabled ? 'Aktif' : 'Nonaktif', guardTarget + (st.apnGuardState ? ' · ' + apnGuardStateLabel(st.apnGuardState) : '')),
+    kpiHtml('Backup', a.backupAt > 0 ? (a.backupCount + ' APN') : 'Belum ada', a.backupAt > 0 ? fmtAgo(a.backupAt) : ''),
+    kpiHtml('Lock APN', a.guardEnabled ? 'Aktif' : 'Nonaktif', guardTarget + (st.apnGuardState ? ' · ' + apnGuardStateLabel(st.apnGuardState) : '')),
     kpiHtml('Akses Root', a.rootAvailable ? 'Tersedia' : 'Tidak tersedia', a.source ? ('sumber ' + a.source) : '')
   ].join('');
   var root = !!a.rootAvailable;
@@ -1412,7 +1412,7 @@ function renderApnList(a, force) {
     var badges = '';
     if (p.preferred) badges += '<span class="badge ok">Utama</span>';
     if (p.current) badges += '<span class="badge">Aktif</span>';
-    if (a.guardEnabled && matchesGuard(p, g)) badges += '<span class="badge warn">Target Pemulihan</span>';
+    if (a.guardEnabled && matchesGuard(p, g)) badges += '<span class="badge warn">Target Lock APN</span>';
     if (p.carrierEnabled === false) badges += '<span class="badge">Nonaktif</span>';
     var extras = '';
     if (p.user) extras += ' · user ' + p.user;
@@ -1523,20 +1523,20 @@ function bindApn() {
   });
   el('btnApnAdd').addEventListener('click', function () { openApnForm(null); });
   el('btnApnBackup').addEventListener('click', function () {
-    run('btnApnBackup', 'Membuat cadangan APN…', function () {
+    run('btnApnBackup', 'Membuat backup APN…', function () {
       return post('/apn/backup').then(function (res) {
-        toast((res && res.message) || 'Cadangan APN dibuat', 'ok');
+        toast((res && res.message) || 'Backup APN dibuat', 'ok');
         return loadApn(true);
       });
     }, 'apnMsg');
   });
   el('btnApnRestore').addEventListener('click', function () {
-    confirmAction('Pulihkan cadangan APN?',
-      'APN yang hilang dari cadangan akan ditambahkan (tidak menimpa yang sudah ada) dan APN utama dipilih ulang. Cadangan saat ini disimpan ke cadangan sebelumnya.',
-      'Pulihkan', false, function () {
-        run('btnApnRestore', 'Memulihkan cadangan…', function () {
+    confirmAction('Restore backup APN?',
+      'APN yang hilang dari backup akan ditambahkan (tidak menimpa yang ada) dan APN utama dipilih ulang. Backup saat ini disimpan ke backup sebelumnya.',
+      'Restore', false, function () {
+        run('btnApnRestore', 'Restore backup…', function () {
           return post('/apn/restore').then(function (res) {
-            toast((res && res.message) || 'Cadangan dipulihkan', 'ok');
+            toast((res && res.message) || 'Backup direstore', 'ok');
             state.apnGuardFilled = false;
             return loadApn(true).then(function () { return loadStatus(); });
           });
@@ -1544,13 +1544,13 @@ function bindApn() {
       });
   });
   el('btnApnExport').addEventListener('click', function () {
-    confirmAction('Ekspor cadangan APN?',
+    confirmAction('Ekspor backup APN?',
       'File backup APN tanpa password (password APN tidak diekspor lewat HTTP; ekspor lengkap dengan kredensial tetap tersedia dari APK).',
       'Ekspor', false, function () {
-        run('btnApnExport', 'Mengekspor cadangan…', function () {
+        run('btnApnExport', 'Mengekspor backup…', function () {
           return apiText('/apn/export').then(function (txt) {
             downloadText('modemagent-apn-backup.json', txt, 'application/json');
-            toast('Cadangan APN diekspor', 'ok');
+            toast('Backup APN diekspor', 'ok');
           });
         }, 'apnMsg');
       });
@@ -1561,23 +1561,23 @@ function bindApn() {
     this.value = '';
     if (!f) return;
     if (f.size > 262144) {
-      setMsg('apnMsg', 'File cadangan APN terlalu besar (maks 256 KB)', 'err');
+      setMsg('apnMsg', 'File backup APN terlalu besar (maks 256 KB)', 'err');
       return;
     }
     var reader = new FileReader();
     reader.onload = function () {
       var obj = null;
       try { obj = JSON.parse(String(reader.result)); } catch (e) {
-        setMsg('apnMsg', 'File cadangan APN tidak valid', 'err');
+        setMsg('apnMsg', 'File backup APN tidak valid', 'err');
         return;
       }
       if (!obj || typeof obj !== 'object' || !Array.isArray(obj.apns)) {
-        setMsg('apnMsg', 'File cadangan APN tidak valid', 'err');
+        setMsg('apnMsg', 'File backup APN tidak valid', 'err');
         return;
       }
-      run(null, 'Mengimpor cadangan…', function () {
+      run(null, 'Mengimpor backup…', function () {
         return post('/apn/import', obj).then(function (res) {
-          toast((res && res.message) || 'Cadangan diimpor', 'ok');
+          toast((res && res.message) || 'Backup diimpor', 'ok');
           return loadApn(true);
         });
       }, 'apnMsg');
@@ -1625,7 +1625,7 @@ function bindApn() {
     }
     if (act === 'delete') {
       confirmAction('Hapus APN?',
-        'Hapus "' + apn.name + '" (' + apn.apn + ')? Cadangan otomatis dibuat sebelum menghapus.',
+        'Hapus "' + apn.name + '" (' + apn.apn + ')? Backup otomatis dibuat sebelum menghapus.',
         'Hapus', true, function () {
           run(null, 'Menghapus APN…', function () {
             return post('/apn/delete', {id: id}).then(function (res) {
@@ -1639,7 +1639,7 @@ function bindApn() {
     }
     if (act === 'target') {
       confirmAction('Jadikan target pemulihan otomatis?',
-        'APN "' + apn.name + '" (' + apn.apn + ') akan menjadi target Pemulihan APN Otomatis dan guard diaktifkan.',
+        'APN "' + apn.name + '" (' + apn.apn + ') akan menjadi target Lock APN dan guard diaktifkan.',
         'Jadikan Target', false, function () {
           run(null, 'Menyimpan target guard…', function () {
             return post('/apn/guard', {targetId: id}).then(function (res) {
@@ -1691,10 +1691,10 @@ function renderBandInfo(b) {
   var applied = b.lockAppliedAt ? fmtAgo(b.lockAppliedAt) : '—';
   el('bandInfo').innerHTML = [
     kpiHtml('Band Aktif', b.servingBand ? ('Band ' + b.servingBand) : 'Belum terbaca', netTypeLabel(b.networkType)),
-    kpiHtml('Target Kunci', target, b.lockEnabled ? 'Kunci aktif' : 'Kunci nonaktif'),
-    kpiHtml('Status Kunci', status, b.lockError || ''),
-    kpiHtml('Metode Kunci', b.backendLabel || '—', 'AT ' + (b.atWriteConfigured ? 'siap' : 'belum diatur') + (b.atNode ? (' · ' + b.atNode) : '')),
-    kpiHtml('Pemulihan Aman', Math.round(b.failSafeMs / 1000) + ' detik', 'Diterapkan ' + applied),
+    kpiHtml('Target Band', target, b.lockEnabled ? 'Aktif' : 'Nonaktif'),
+    kpiHtml('Status', status, b.lockError || ''),
+    kpiHtml('Metode', b.backendLabel || '—', 'AT ' + (b.atWriteConfigured ? 'siap' : 'belum diatur') + (b.atNode ? (' · ' + b.atNode) : '')),
+    kpiHtml('Fail-safe', Math.round(b.failSafeMs / 1000) + ' detik', 'Diterapkan ' + applied),
     kpiHtml('Akses Root', b.rootAvailable ? 'Tersedia' : 'Tidak tersedia', b.engineerAvailable ? 'EngineerMode tersedia' : '')
   ].join('');
 }
@@ -1705,7 +1705,7 @@ function renderBandChips(selected) {
   var html = '';
   for (var j = 0; j < all.length; j++) {
     var b = all[j];
-    html += '<label class="check" style="padding:0 9px;border:1px solid var(--outline);border-radius:999px;background:var(--surface2);min-height:44px">' +
+    html += '<label class="check" style="padding:0 9px;border:1px solid var(--outline);border-radius:999px;background:var(--surfaceVariant);min-height:44px">' +
       '<input type="checkbox" data-band-chip="' + b + '"' + (selected.indexOf(b) >= 0 ? ' checked' : '') + '> B' + b + '</label>';
   }
   el('bandChips').innerHTML = html || '<span class="muted">—</span>';
@@ -1769,12 +1769,12 @@ function bindBand() {
   el('btnBandApply').addEventListener('click', function () {
     var bands = parseBandsCsv(el('bandCsv').value);
     if (bands.length === 0) { setMsg('bandMsg', 'Pilih minimal satu band LTE', 'err'); return; }
-    confirmAction('Kunci band LTE?',
+    confirmAction('Lock Band LTE?',
       'Modem akan dibatasi ke ' + bandLabel(bands) + '. Bila band tersebut tidak tersedia, sinyal bisa hilang; pemulihan aman akan melepas kunci bila internet mati.',
       'Terapkan', false, function () {
         run('btnBandApply', 'Menerapkan kunci band…', function () {
           return post('/band/lock', {bands: bands, reconnect: true}).then(function (res) {
-            toast(res.message || 'Kunci band diterapkan', 'ok');
+            toast(res.message || 'Lock Band LTE diterapkan', 'ok');
             state.bandFilled = false;
             return loadBand(true).then(function () { loadStatus(); loadNetwork(false); });
           });
@@ -1783,11 +1783,11 @@ function bindBand() {
   });
   el('btnBandReset').addEventListener('click', function () {
     confirmAction('Reset ke semua band?',
-      'Kunci band dilepas dan modem kembali memakai semua band yang didukung.',
+      'Lock Band LTE dilepas dan modem kembali memakai semua band yang didukung.',
       'Reset', true, function () {
         run('btnBandReset', 'Melepas kunci band…', function () {
           return post('/band/reset', {reconnect: true}).then(function (res) {
-            toast(res.message || 'Kunci band dilepas ke semua band', 'ok');
+            toast(res.message || 'Lock Band LTE dilepas ke semua band', 'ok');
             state.bandFilled = false;
             return loadBand(true).then(function () { loadStatus(); });
           });
@@ -1823,7 +1823,7 @@ function renderTetheringInfo(t) {
     kpiHtml('Sharing USB', t.tetheringOn === true ? 'Aktif' : (t.tetheringOn === false ? 'Mati' : 'Belum diketahui'), t.tetheringOn === true ? 'Perangkat lain bisa memakai internet HP' : 'Belum tersambung ke perangkat lain'),
     kpiHtml('Trafik Data USB', fmtBytes(t.tetherRxBytes), 'Masuk ' + fmtBytes(t.tetherRxBytes) + ' · keluar ' + fmtBytes(t.tetherTxBytes)),
     kpiHtml('Otomatis', t.autoTether ? 'Aktif' : 'Nonaktif', 'Tunggu ' + Math.round(t.tetherWaitMs / 1000) + ' detik'),
-    kpiHtml('Pulihkan Jika Macet', t.tetherStallRecover ? 'Aktif' : 'Nonaktif', 'Batas ' + t.tetherStallMin + ' menit'),
+    kpiHtml('Auto Restart', t.tetherStallRecover ? 'Aktif' : 'Nonaktif', 'Batas ' + t.tetherStallMin + ' menit'),
     kpiHtml('Akses Root', t.rootAvailable ? 'Tersedia' : 'Tidak tersedia', '')
   ].join('');
 }
@@ -1842,7 +1842,7 @@ function renderStbInfo(stb) {
   el('chkStbEnabled').checked = enabled;
   state.stbSuppress = false;
   el('stbInfo').innerHTML = [
-    kpiHtml('Routing STB', stbStatusLabel(stb, enabled), enabled ? 'Sakelar aktif' : 'Sakelar nonaktif'),
+    kpiHtml('Internet via STB', stbStatusLabel(stb, enabled), enabled ? 'Sakelar aktif' : 'Sakelar nonaktif'),
     kpiHtml('IP STB', stb.peerIp || '—', stb.interface || ''),
     kpiHtml('Rule', stb.active === true ? 'Aktif (table 100)' : 'Nonaktif', ''),
     kpiHtml('Error', stb.error || '—', ''),
@@ -1868,7 +1868,7 @@ function bindTethering() {
     run('btnTethRefresh', 'Memuat tethering…', function () { return loadTethering(true); }, 'tethMsg');
   });
   el('btnTethEnsure').addEventListener('click', function () {
-    confirmAction('Pastikan Sharing USB aktif?', 'Agent akan menyalakan Sharing USB (butuh root) dan menerapkan ulang routing STB bila aktif.', 'Pastikan', false, function () {
+    confirmAction('Pastikan Sharing USB aktif?', 'Agent akan menyalakan Sharing USB (butuh root) dan menerapkan ulang Internet via STB bila aktif.', 'Pastikan', false, function () {
       run('btnTethEnsure', 'Menyalakan sharing USB…', function () {
         return post('/tethering/ensure').then(function (res) {
           toast(res.message || 'Sharing USB aktif', 'ok');
@@ -1906,18 +1906,18 @@ function bindTethering() {
       confirmAction('Aktifkan Internet via STB?',
         '• Hanya app ini yang lewat STB\n• Butuh root, Sharing USB, inject STB\n• Matikan Tailscale STB (route 192.168.42.0/24)\n• Tidak mengubah pengaturan STB',
         'Aktifkan', false, function () {
-          run(null, 'Menerapkan routing STB…', function () {
+          run(null, 'Menerapkan Internet via STB…', function () {
             return post('/stb/enable', {enabled: true}).then(function (res) {
-              toast(res.message || 'Routing STB diaktifkan', 'ok');
+              toast(res.message || 'Internet via STB diaktifkan', 'ok');
               return loadStatus();
             });
           }, 'stbMsg').then(function () { loadTethering(true); });
         }, function () { box.checked = false; });
     } else {
-      confirmAction('Matikan routing STB?', 'Rule routing STB milik app ini akan dibersihkan (butuh root).', 'Matikan', true, function () {
-        run(null, 'Membersihkan routing STB…', function () {
+      confirmAction('Matikan Internet via STB?', 'Rule Internet via STB milik app ini akan dibersihkan (butuh root).', 'Matikan', true, function () {
+        run(null, 'Membersihkan Internet via STB…', function () {
           return post('/stb/enable', {enabled: false}).then(function (res) {
-            toast(res.message || 'Routing STB dinonaktifkan', 'ok');
+            toast(res.message || 'Internet via STB dinonaktifkan', 'ok');
             return loadStatus();
           });
         }, 'stbMsg').then(function () { loadTethering(true); });
@@ -1925,18 +1925,18 @@ function bindTethering() {
     }
   });
   el('btnStbReapply').addEventListener('click', function () {
-    confirmAction('Terapkan ulang routing STB?', 'Rule/route STB akan dibersihkan lalu dipasang ulang dengan deteksi peer terbaru (butuh root & Sharing USB).', 'Terapkan Ulang', false, function () {
-      run('btnStbReapply', 'Menerapkan ulang routing STB…', function () {
+    confirmAction('Terapkan ulang Internet via STB?', 'Rule/route STB akan dibersihkan lalu dipasang ulang dengan deteksi peer terbaru (butuh root & Sharing USB).', 'Terapkan Ulang', false, function () {
+      run('btnStbReapply', 'Menerapkan ulang Internet via STB…', function () {
         return post('/stb/reapply').then(function (res) {
-          toast(res.message || 'Routing STB diterapkan ulang', 'ok');
+          toast(res.message || 'Internet via STB diterapkan ulang', 'ok');
           return loadTethering(true).then(function () { return loadStatus(); });
         });
       }, 'stbMsg');
     });
   });
   el('btnStbCleanup').addEventListener('click', function () {
-    confirmAction('Bersihkan rule routing STB?', 'Rule/table routing milik app ini akan dihapus (butuh root). Bila sakelar STB aktif, service akan menerapkannya ulang otomatis.', 'Bersihkan', true, function () {
-      run('btnStbCleanup', 'Membersihkan rule routing STB…', function () {
+    confirmAction('Bersihkan rule Internet via STB?', 'Rule/table routing milik app ini akan dihapus (butuh root). Bila sakelar STB aktif, service akan menerapkannya ulang otomatis.', 'Bersihkan', true, function () {
+      run('btnStbCleanup', 'Membersihkan rule Internet via STB…', function () {
         return post('/stb/cleanup').then(function (res) {
           toast(res.message || 'Rule STB dibersihkan', 'ok');
           return loadTethering(true).then(function () { return loadStatus(); });
@@ -1974,7 +1974,7 @@ function renderAdbInfo(a) {
   if (port <= 0) tcpText = 'Nonaktif';
   el('adbInfo').innerHTML = [
     kpiHtml('ADB Lewat USB', (a.adbEnabled === true && a.adbdRunning === true) ? 'Aktif' : (a.adbEnabled === false ? 'Nonaktif' : 'Belum diketahui'), a.usbFunctions || ''),
-    kpiHtml('ADB Lewat Jaringan', tcpText, 'Watchdog ' + (a.adbWatchdog ? 'aktif' : 'nonaktif')),
+    kpiHtml('ADB TCP', tcpText, 'Watchdog ' + (a.adbWatchdog ? 'aktif' : 'nonaktif')),
     kpiHtml('Host Laptop', a.lanIp || '—', 'Port ' + (port > 0 ? port : 'nonaktif')),
     kpiHtml('Akses Root', a.rootAvailable ? 'Tersedia' : 'Tidak tersedia', '')
   ].join('');
@@ -2008,10 +2008,10 @@ function bindAdb() {
   el('btnAdbTcpEnable').addEventListener('click', function () {
     var port = state.adb ? state.adb.configAdbTcpPort : (state.config ? state.config.adbTcpPort : 0);
     if (!port || port <= 0) { setMsg('adbMsg', 'Atur Port ADB TCP terlebih dahulu (bukan 0)', 'err'); return; }
-    confirmAction('Aktifkan ADB lewat jaringan?', 'adbd akan listen di port ' + port + ' (butuh root). ADB USB dari STB akan terputus sementara.', 'Aktifkan', false, function () {
-      run('btnAdbTcpEnable', 'Mengaktifkan ADB lewat jaringan…', function () {
+    confirmAction('Aktifkan ADB TCP?', 'adbd akan listen di port ' + port + ' (butuh root). ADB USB dari STB akan terputus sementara.', 'Aktifkan', false, function () {
+      run('btnAdbTcpEnable', 'Mengaktifkan ADB TCP…', function () {
         return post('/adb/tcp/enable', {port: port}).then(function (res) {
-          toast(res.message || 'ADB lewat jaringan aktif', 'ok');
+          toast(res.message || 'ADB TCP aktif', 'ok');
           return loadAdb(true).then(function () { return loadStatus(); });
         });
       }, 'adbMsg');
@@ -2220,7 +2220,7 @@ function renderSecurityResult(sec, force) {
   } else if (sec && sec.lastScanAt) {
     h = '<span class="muted">Tidak ada konflik yang terdeteksi.</span>';
   } else {
-    h = '<span class="muted">Belum ada hasil. Tekan Cari Konflik atau Analisa dengan AI.</span>';
+    h = '<span class="muted">Belum ada hasil. Tekan Cari Konflik atau AI Scan.</span>';
   }
   if (state.takeoverLines && state.takeoverLines.length) {
     h += '<div class="okBox" style="margin-top:10px"><b>Hasil pembersihan:</b><pre>' + esc(state.takeoverLines.join('\n')) + '</pre></div>';
@@ -2245,7 +2245,7 @@ function renderSecurityInfo(sec, force) {
     kpiHtml('Blokir Panggilan', sec.rejectCalls ? 'Aktif' : 'Nonaktif', 'Cegah panggilan masuk menurunkan 4G'),
     kpiHtml('Konflik Terakhir', scanCount === null ? 'Belum discan' : (scanCount + ' konflik'), sec.lastScanAt ? fmtAgo(sec.lastScanAt) : ''),
     kpiHtml('Status AI', sec.aiConfigured ? 'Siap dipakai' : 'Belum diatur', aiDetail),
-    kpiHtml('Analisa AI Terakhir', lastAiText, sec.lastAiScanAt ? fmtAgo(sec.lastAiScanAt) : lastAiDetail)
+    kpiHtml('AI Scan Terakhir', lastAiText, sec.lastAiScanAt ? fmtAgo(sec.lastAiScanAt) : lastAiDetail)
   ].join('');
   if (force || !state.rejectDirty) el('chkRejectCalls').checked = sec.rejectCalls === true;
   renderSecurityResult(sec, force);
@@ -2306,7 +2306,7 @@ function bindSecurity() {
     var list = (state.security && Array.isArray(state.security.lastScan)) ? state.security.lastScan : [];
     if (!list.length) { setMsg('secMsg', 'Cari konflik terlebih dahulu', 'err'); return; }
     confirmAction('Nonaktifkan ' + list.length + ' item yang bentrok?',
-      'File dipindahkan ke folder cadangan, modul/aplikasi dinonaktifkan, dan pengaturan dikembalikan. Tindakan ini bisa dikembalikan manual dari folder cadangan.',
+      'File dipindahkan ke folder backup, modul/aplikasi dinonaktifkan, dan pengaturan dikembalikan. Tindakan ini bisa dikembalikan manual dari folder backup.',
       'Nonaktifkan', true, function () {
         run('btnSecTakeoverAll', 'Menonaktifkan konflik…', function () {
           return post('/security/takeover', {all: true}).then(function (res) {
@@ -2328,7 +2328,7 @@ function bindSecurity() {
     }
     if (!items.length) { setMsg('secMsg', 'Pilih minimal satu konflik', 'err'); return; }
     confirmAction('Nonaktifkan ' + items.length + ' item terpilih?',
-      'File dipindahkan ke folder cadangan, modul/aplikasi dinonaktifkan, dan pengaturan dikembalikan.',
+      'File dipindahkan ke folder backup, modul/aplikasi dinonaktifkan, dan pengaturan dikembalikan.',
       'Nonaktifkan', true, function () {
         run('btnSecTakeoverSelected', 'Menonaktifkan konflik terpilih…', function () {
           return post('/security/takeover', {items: items}).then(function (res) {
@@ -2356,13 +2356,13 @@ function bindSecurity() {
   el('btnSecAiScan').addEventListener('click', function () {
     var sec = state.security || {};
     if (!sec.aiConfigured) { setMsg('aiMsg', 'Atur Alamat Layanan AI dan Model AI terlebih dahulu', 'err'); return; }
-    confirmAction('Mulai analisa AI?',
+    confirmAction('Mulai AI Scan?',
       'Data perangkat (settings, isi script, modul, daftar package) akan dikirim ke layanan AI yang Anda atur. Proses bisa 10–40 detik dan butuh root.',
-      'Analisa', false, function () {
+      'Mulai', false, function () {
         state.takeoverLines = null;
-        run('btnSecAiScan', 'AI sedang menganalisa… (bisa 10–40 detik)', function () {
+        run('btnSecAiScan', 'AI Scan berjalan… (10–40 detik)', function () {
           return post('/security/ai-scan').then(function (res) {
-            toast(res.message || 'Analisa AI selesai', 'ok');
+            toast(res.message || 'AI Scan selesai', 'ok');
             return res;
           });
         }, 'aiMsg').then(function () { loadSecurity(true); });
@@ -2468,7 +2468,7 @@ function renderSystemInfo(sys) {
     kpiHtml('Perangkat', sys.device || '—', 'Android ' + (sys.android || '?') + ' (API ' + (sys.sdk || '?') + ')'),
     kpiHtml('Akses Root', sys.rootAvailable ? 'Tersedia' : 'Tidak tersedia', ''),
     kpiHtml('LAN IP', sys.lanIp || '—', sys.dashboardUrl || ''),
-    kpiHtml('Server API', sys.httpApiEnabled ? 'Aktif' : 'Nonaktif', 'Port ' + sys.httpApiPort),
+    kpiHtml('HTTP API', sys.httpApiEnabled ? 'Aktif' : 'Nonaktif', 'Port ' + sys.httpApiPort),
     kpiHtml('Password API', sys.passwordSet ? 'Tersimpan' : 'Belum diatur', ''),
     kpiHtml('Mode Teknis', sys.techMode ? 'Aktif' : 'Nonaktif', ''),
     kpiHtml('Layanan', sys.serviceRunning ? 'Berjalan' : 'Berhenti', phaseLabel(sys.phase))
@@ -2648,7 +2648,7 @@ function apiChangeMessage(cur, next) {
   var newPort = next.httpApiPort || 8080;
   var parts = [];
   if (oldEnabled !== newEnabled) {
-    parts.push(newEnabled ? 'Server API lokal akan diaktifkan.' : 'Server API lokal akan dinonaktifkan dan dashboard ini akan terputus.');
+    parts.push(newEnabled ? 'HTTP API akan diaktifkan.' : 'HTTP API akan dinonaktifkan dan dashboard ini terputus.');
   }
   if (oldPort !== newPort) {
     parts.push('Port server API berubah dari ' + oldPort + ' ke ' + newPort + '; server akan restart di port baru. Setelah tersimpan, buka dashboard di http://<ip-modem>:' + newPort + '/.');
@@ -2853,7 +2853,7 @@ function bindHome() {
     }, null);
   });
   el('btnStopService').addEventListener('click', function () {
-    confirmAction('Hentikan Agent?', 'Pemulihan otomatis dan server API/dashboard akan berhenti sampai Agent dijalankan lagi dari APK atau setelah boot.', 'Hentikan', true, function () {
+    confirmAction('Hentikan Agent?', 'Auto Recovery dan HTTP API/dashboard berhenti sampai Agent dijalankan lagi dari APK atau reboot.', 'Hentikan', true, function () {
       run('btnStopService', 'Menghentikan agent…', function () {
         return post('/service/stop').then(function () {
           toast('Agent dihentikan', 'ok');

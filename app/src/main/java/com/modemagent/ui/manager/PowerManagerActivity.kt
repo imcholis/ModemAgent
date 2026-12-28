@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import android.content.Intent
 import com.modemagent.core.AgentState
@@ -10,7 +11,7 @@ import java.util.Locale
 class PowerManagerActivity : BaseManagerActivity() {
     private var chargeNode: String = "memeriksa…"
 
-    override fun title(): String = "Baterai & Suhu"
+    override fun title(): String = Copy.POWER_TEMP
 
     override fun subtitle(): String {
         val st = AgentState

@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardBackgroundColor="@color/surface"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/outline"
             app:strokeWidth="1dp">
@@ -46,7 +46,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
-                        android:text="Memeriksa…"
+                        android:text="@string/tab_status_tv_hero_status"
                         android:textColor="@color/on_surface"
                         android:textSize="24sp"
                         android:textStyle="bold" />
@@ -57,7 +57,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Tekan Jalankan Agent untuk memulai"
+                    android:text="@string/tab_status_tv_hero_sub"
                     android:textColor="@color/muted"
                     android:textSize="13sp" />
 
@@ -76,7 +76,7 @@
                         android:paddingTop="5dp"
                         android:paddingEnd="12dp"
                         android:paddingBottom="5dp"
-                        android:text="Siap"
+                        android:text="@string/common_ready"
                         android:textColor="@color/on_surface"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -91,7 +91,7 @@
                         android:paddingTop="5dp"
                         android:paddingEnd="12dp"
                         android:paddingBottom="5dp"
-                        android:text="Akses root"
+                        android:text="@string/tab_status_chip_root"
                         android:textColor="@color/on_surface"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -106,14 +106,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp"
-            android:text="AKSI CEPAT" />
+            android:text="@string/tab_status_text" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRefresh"
             style="@style/AgentButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Pulihkan Koneksi"
+            android:text="@string/tab_status_btn_refresh"
             app:icon="@drawable/ic_refresh"
             app:iconGravity="textStart" />
 
@@ -130,7 +130,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="Tes Koneksi" />
+                android:text="@string/tab_status_btn_test_internet" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDoctorShort"
@@ -139,7 +139,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:text="Cek Kesehatan" />
+                android:text="@string/tab_status_btn_doctor_short" />
         </LinearLayout>
 
         <LinearLayout
@@ -155,7 +155,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="Jalankan Agent" />
+                android:text="@string/tab_status_btn_start_service" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStopService"
@@ -164,7 +164,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:text="Hentikan Agent" />
+                android:text="@string/tab_status_btn_stop_service" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -173,7 +173,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Berikan Izin Aplikasi" />
+            android:text="@string/tab_status_btn_grant_perm" />
 
         <!-- STAT GRID ROW 1 -->
         <LinearLayout
@@ -222,7 +222,7 @@
                             android:ellipsize="end"
                             android:maxLines="2"
                             android:minLines="2"
-                            android:text="SHARING USB" />
+                            android:text="@string/tab_status_text_2" />
                     </LinearLayout>
 
                     <TextView
@@ -231,7 +231,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="—" />
+                        android:text="@string/common_dash" />
 
                     <TextView
                         android:id="@+id/tvTetherSub"
@@ -241,7 +241,7 @@
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
                         android:maxLines="2"
-                        android:text="Belum diketahui" />
+                        android:text="@string/tab_status_tv_tether_sub" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -285,7 +285,7 @@
                             android:ellipsize="end"
                             android:maxLines="2"
                             android:minLines="2"
-                            android:text="MODE PESAWAT" />
+                            android:text="@string/tab_status_text_3" />
                     </LinearLayout>
 
                     <TextView
@@ -294,7 +294,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="—" />
+                        android:text="@string/common_dash" />
 
                     <TextView
                         android:id="@+id/tvAirplaneSub"
@@ -304,7 +304,7 @@
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
                         android:maxLines="2"
-                        android:text="Siap saat koneksi putus" />
+                        android:text="@string/tab_status_tv_airplane_sub" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -356,7 +356,7 @@
                             android:ellipsize="end"
                             android:maxLines="2"
                             android:minLines="2"
-                            android:text="BATERAI" />
+                            android:text="@string/tab_status_text_4" />
                     </LinearLayout>
 
                     <TextView
@@ -365,7 +365,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="—" />
+                        android:text="@string/common_dash" />
 
                     <TextView
                         android:id="@+id/tvBatterySub"
@@ -375,7 +375,7 @@
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
                         android:maxLines="2"
-                        android:text="Baterai belum terbaca" />
+                        android:text="@string/tab_status_tv_battery_sub" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -419,7 +419,7 @@
                             android:ellipsize="end"
                             android:maxLines="2"
                             android:minLines="2"
-                            android:text="ADB" />
+                            android:text="@string/tab_status_text_5" />
                     </LinearLayout>
 
                     <TextView
@@ -428,7 +428,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="—" />
+                        android:text="@string/common_dash" />
 
                     <TextView
                         android:id="@+id/tvAdbSub"
@@ -438,7 +438,7 @@
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
                         android:maxLines="2"
-                        android:text="ADB USB dan jaringan" />
+                        android:text="@string/tab_status_tv_adb_sub" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -483,7 +483,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="JARINGAN &amp; SINYAL" />
+                        android:text="@string/tab_status_text_6" />
 
                     <ImageView
                         android:layout_width="20dp"
@@ -498,7 +498,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Belum ada data jaringan"
+                    android:text="@string/tab_status_tv_net_empty"
                     android:textColor="@color/muted"
                     android:textSize="14sp" />
 
@@ -513,7 +513,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Operator"
+                        android:text="@string/tab_status_tv_net1"
                         android:textColor="@color/on_surface"
                         android:textSize="17sp"
                         android:textStyle="bold" />
@@ -534,7 +534,7 @@
                             android:paddingTop="4dp"
                             android:paddingEnd="10dp"
                             android:paddingBottom="4dp"
-                            android:text="4G (LTE)"
+                            android:text="@string/tab_status_tv_net_type"
                             android:textColor="@color/on_surface"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -549,7 +549,7 @@
                             android:paddingTop="4dp"
                             android:paddingEnd="10dp"
                             android:paddingBottom="4dp"
-                            android:text="Band 3"
+                            android:text="@string/tab_status_tv_net_band"
                             android:textColor="@color/on_surface"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -562,7 +562,7 @@
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Sinyal baik"
+                            android:text="@string/tab_status_tv_net_signal"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -572,7 +572,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Alamat IP: —"
+                        android:text="@string/tab_status_tv_net2"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
 
@@ -587,7 +587,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Data bulan ini"
+                            android:text="@string/tab_status_text_7"
                             android:textColor="@color/muted"
                             android:textSize="13sp" />
 
@@ -596,7 +596,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="end"
-                            android:text="—"
+                            android:text="@string/common_dash"
                             android:textColor="@color/on_surface"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -617,7 +617,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Trafik Sharing USB: —"
+                        android:text="@string/tab_status_tv_net3"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -664,7 +664,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="APN" />
+                        android:text="@string/dialog_apn_edit_text_2" />
 
                     <ImageView
                         android:layout_width="20dp"
@@ -679,7 +679,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="APN belum terbaca"
+                    android:text="@string/tab_status_tv_apn_title"
                     android:textColor="@color/on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -689,7 +689,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Perlu akses root untuk membaca APN"
+                    android:text="@string/tab_status_tv_apn_summary"
                     android:textColor="@color/muted"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -724,13 +724,13 @@
                         style="@style/StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="KESIAPAN PERANGKAT" />
+                        android:text="@string/tab_status_text_8" />
                     <TextView
                         android:id="@+id/tvReadinessSummary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Memeriksa kesiapan…"
+                        android:text="@string/tab_status_tv_readiness_summary"
                         android:textColor="@color/on_surface"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -763,14 +763,14 @@
                     style="@style/StatLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="PEMULIHAN TERAKHIR" />
+                    android:text="@string/tab_status_text_9" />
 
                 <TextView
                     android:id="@+id/tvLastRefresh"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Belum pernah dipulihkan"
+                    android:text="@string/tab_status_tv_last_refresh"
                     android:textColor="@color/on_surface"
                     android:textSize="15sp" />
 
@@ -779,7 +779,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text=""
+                    android:text="@string/tab_status_tv_last_error"
                     android:textColor="@color/error"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -808,14 +808,14 @@
                     style="@style/StatLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="STATISTIK 24 JAM" />
+                    android:text="@string/tab_status_text_10" />
 
                 <TextView
                     android:id="@+id/tvStatsEmpty"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Belum ada riwayat pemulihan"
+                    android:text="@string/tab_status_tv_stats_empty"
                     android:textColor="@color/muted"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -842,14 +842,14 @@
                             style="@style/StatSub"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Total pemulihan" />
+                            android:text="@string/tab_status_text_11" />
 
                         <TextView
                             android:id="@+id/tvStatRefresh"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="0"
+                            android:text="@string/tab_status_tv_stat_refresh"
                             android:textColor="@color/on_surface"
                             android:textSize="18sp"
                             android:textStyle="bold" />
@@ -865,14 +865,14 @@
                             style="@style/StatSub"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Berhasil" />
+                            android:text="@string/tab_status_text_12" />
 
                         <TextView
                             android:id="@+id/tvStatOk"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="0"
+                            android:text="@string/tab_status_tv_stat_refresh"
                             android:textColor="@color/on_surface"
                             android:textSize="18sp"
                             android:textStyle="bold" />
@@ -895,14 +895,14 @@
                             style="@style/StatSub"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Gagal" />
+                            android:text="@string/common_failed" />
 
                         <TextView
                             android:id="@+id/tvStatFail"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="0"
+                            android:text="@string/tab_status_tv_stat_refresh"
                             android:textColor="@color/on_surface"
                             android:textSize="18sp"
                             android:textStyle="bold" />
@@ -918,14 +918,14 @@
                             style="@style/StatSub"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Internet putus" />
+                            android:text="@string/tab_status_text_13" />
 
                         <TextView
                             android:id="@+id/tvStatOutage"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="0"
+                            android:text="@string/tab_status_tv_stat_refresh"
                             android:textColor="@color/on_surface"
                             android:textSize="18sp"
                             android:textStyle="bold" />

@@ -1,4 +1,5 @@
 package com.modemagent.ui.manager
+import com.modemagent.ui.Copy
 
 import android.view.LayoutInflater
 import android.view.View
@@ -15,7 +16,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Halaman Cek Kesehatan Perangkat (Doctor), dengan label awam dan detail teknis opsional. */
+/** Halaman Doctor: label awam dan detail teknis opsional. */
 class DoctorActivity : BaseManagerActivity() {
     private var checks: List<Check> = emptyList()
     private var summaryText = "Belum dijalankan"
@@ -34,7 +35,7 @@ class DoctorActivity : BaseManagerActivity() {
     private var btnRootFix: MaterialButton? = null
     private var btnLauncher: MaterialButton? = null
 
-    override fun title(): String = "Cek Kesehatan Perangkat"
+    override fun title(): String = Copy.DOCTOR
 
     override fun subtitle(): String = summaryText
 
@@ -321,19 +322,19 @@ class DoctorActivity : BaseManagerActivity() {
         "mobile-ip" -> "Alamat IP Modem"
         "thermal" -> "Suhu CPU"
         "adb" -> "ADB Lewat USB"
-        "adb-tcp" -> "ADB Lewat Jaringan"
+        "adb-tcp" -> "ADB TCP"
         "battery-node" -> "Kontrol Pengisian Baterai"
         "internet" -> "Koneksi Internet"
         "sms-permission" -> "Izin SMS"
         "phone-permission" -> "Izin Panggilan & Telepon"
         "sms-forward" -> "Teruskan SMS ke Telegram"
-        "http-api" -> "Server API Lokal"
-        "net-guard" -> "Kunci Mode Jaringan"
+        "http-api" -> "HTTP API"
+        "net-guard" -> "LTE Guard"
         "apn" -> "Pengaturan APN"
-        "apn-guard" -> "Pemulihan APN Otomatis"
+        "apn-guard" -> "Lock APN"
         "band" -> "Info Band & Jaringan"
-        "band-backend" -> "Deteksi Metode Kunci Band"
-        "band-lock" -> "Kunci Band LTE"
+        "band-backend" -> "Deteksi Metode Lock Band LTE"
+        "band-lock" -> "Lock Band LTE"
         "conflicts" -> "Konflik Pengaturan Lama"
         "battery-opt" -> "Optimasi Baterai"
         "perm-runtime" -> "Izin Aplikasi"

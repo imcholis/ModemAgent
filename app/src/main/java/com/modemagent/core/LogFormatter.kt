@@ -14,7 +14,7 @@ object LogFormatter {
         "REFRESH" -> "Pemulihan"
         "AIRPLANE" -> "Auto Mode Pesawat"
         "TETHER" -> "Sharing USB"
-        "BAND" -> "Kunci Band"
+        "BAND" -> "Lock Band LTE"
         "APN" -> "APN"
         "NOTIFY" -> "Notifikasi"
         "DOCTOR" -> "Cek Kesehatan"

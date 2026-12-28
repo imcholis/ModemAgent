@@ -24,11 +24,11 @@ import org.robolectric.annotation.Config as RoboConfig
 import org.robolectric.shadows.ShadowDialog
 import java.time.Duration
 
-/** UI tests for the "Internet via STB (khusus app)" card in Sharing USB. */
+/** UI tests for the "Internet via STB" card in Sharing USB. */
 @RunWith(RobolectricTestRunner::class)
 @RoboConfig(sdk = [34], qualifiers = "w360dp-h800dp-xhdpi")
 class TetheringStbUiTest {
-    private val switchDesc = "Aktifkan Routing STB"
+    private val switchDesc = "Aktifkan Internet via STB"
 
     @Before
     fun setUp() {
@@ -87,7 +87,7 @@ class TetheringStbUiTest {
         val (controller, activity) = launch()
         val texts = ArrayList<String>()
         collectTexts(activity.window.decorView, texts)
-        assertTrue("card title should render", texts.any { it == "Internet via STB (khusus app)" })
+        assertTrue("card title should render", texts.any { it == "Internet via STB" })
         assertTrue("Tailscale warning should be visible before enabling", texts.any { it.contains("Wajib OFF") && it.contains("192.168.42.0/24") })
         assertTrue("requirements row missing", texts.any { it.contains("Root") && it.contains("Sharing USB") && it.contains("Inject STB") })
         assertNoLongParagraphs(texts)

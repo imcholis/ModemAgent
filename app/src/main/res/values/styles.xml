@@ -52,6 +52,7 @@
         <item name="android:textSize">22sp</item>
         <item name="android:textColor">@color/on_surface</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
     </style>
     <style name="ToolbarSubtitle">
         <item name="android:textSize">13sp</item>
@@ -101,11 +102,6 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.06</item>
     </style>
-    <style name="CardTitle">
-        <item name="android:textSize">15sp</item>
-        <item name="android:textColor">@color/on_surface</item>
-        <item name="android:textStyle">bold</item>
-    </style>
     <style name="StatLabel">
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/muted</item>
@@ -124,18 +120,6 @@
     <style name="SettingLabel">
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/muted</item>
-    </style>
-    <style name="SettingInput">
-        <item name="android:background">@drawable/bg_input</item>
-        <item name="android:paddingLeft">12dp</item>
-        <item name="android:paddingRight">12dp</item>
-        <item name="android:paddingTop">10dp</item>
-        <item name="android:paddingBottom">10dp</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:textColor">@color/on_surface</item>
-        <item name="android:textColorHint">@color/muted</item>
-        <item name="android:gravity">end|center_vertical</item>
-        <item name="android:singleLine">true</item>
     </style>
     <style name="ApnFormInput">
         <item name="android:background">@drawable/bg_input</item>

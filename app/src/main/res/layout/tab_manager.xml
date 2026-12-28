@@ -8,18 +8,16 @@
     android:paddingEnd="16dp">
 
     <TextView
+        style="@style/ToolbarTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Menu"
-        android:textColor="@color/on_surface"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:text="@string/tab_manager_text" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="Pilih fitur yang ingin diatur"
+        android:text="@string/tab_manager_text_2"
         android:textColor="@color/muted"
         android:textSize="13sp" />
 
