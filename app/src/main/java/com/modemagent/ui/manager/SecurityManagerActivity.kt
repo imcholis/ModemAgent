@@ -100,7 +100,13 @@ class SecurityManagerActivity : BaseManagerActivity() {
                 conflicts = report.failed
                 btnDisable?.isEnabled = conflicts.isNotEmpty()
                 resultText = report.lines.joinToString("\n") { "• $it" }
-                toast(if (report.failed.isEmpty()) "Pembersihan selesai" else "${report.failed.size} item gagal")
+                toast(
+                    when {
+                        report.failed.isNotEmpty() -> "${report.failed.size} item gagal"
+                        report.errorLines.isNotEmpty() -> "Pembersihan selesai dengan catatan gagal"
+                        else -> "Pembersihan selesai"
+                    }
+                )
             })
         }
     }

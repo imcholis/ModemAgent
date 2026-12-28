@@ -102,7 +102,8 @@ object Takeover {
     data class TakeOverReport(
         val lines: List<String>,
         val failed: List<Conflict>,
-        val succeeded: List<Conflict>
+        val succeeded: List<Conflict>,
+        val errorLines: List<String> = emptyList()
     )
 
     fun scan(
@@ -270,8 +271,9 @@ object Takeover {
         val failed = ArrayList<Conflict>()
         val succeeded = ArrayList<Conflict>()
         if (!Shell.isRoot()) {
-            log.add("GAGAL: butuh root (su tidak tersedia)")
-            return TakeOverReport(log, items.toList(), emptyList())
+            val line = "GAGAL: butuh root (su tidak tersedia)"
+            log.add(line)
+            return TakeOverReport(log, items.toList(), emptyList(), listOf(line))
         }
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         val backup = "/data/local/tmp/modemagent-backup/$stamp"
@@ -329,6 +331,7 @@ object Takeover {
         }
 
         AgentLog.i("TAKEOVER", log.joinToString(" | "))
-        return TakeOverReport(log, failed, succeeded)
+        val errorLines = log.filter { it.startsWith("GAGAL") || it.startsWith("SKIP") }
+        return TakeOverReport(log, failed, succeeded, errorLines)
     }
 }

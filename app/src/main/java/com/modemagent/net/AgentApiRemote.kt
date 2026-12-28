@@ -602,12 +602,13 @@ internal fun AgentApi.securityAction(action: String, body: JSONObject): HttpRout
                 lastSecurityScanAt = System.currentTimeMillis()
             }
         }
-        if (failed.isNotEmpty()) {
-            val firstFailure = lines.firstOrNull { isTakeoverFailureLine(it) }?.take(160) ?: "?"
+        if (failed.isNotEmpty() || report.errorLines.isNotEmpty()) {
+            val firstFailure = report.errorLines.firstOrNull()?.take(160) ?: "?"
+            val failureCount = report.errorLines.size
             return ApiResp.fail(
                 400,
-                "Pembersihan selesai dengan ${failed.size} kegagalan: $firstFailure",
-                JSONObject().put("lines", out).put("failedCount", failed.size).put("partial", true)
+                "Pembersihan selesai dengan $failureCount kegagalan: $firstFailure",
+                JSONObject().put("lines", out).put("failedCount", failureCount).put("partial", true)
             )
         }
         ApiResp.ok(JSONObject().put("lines", out).put("failedCount", 0).put("message", "Pembersihan selesai"))

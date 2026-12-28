@@ -155,7 +155,8 @@ berfungsi di LAN tanpa internet.
   `{"items":[{kind,path,title,detail,risk}]}` — validasi whitelist; cache hanya
   membuang item yang benar-benar sukses (item gagal atau belum dipilih tetap
   ada, sehingga retry `all:true` tidak mengulang item sukses); `400` dengan
-  `partial:true` + `lines` bila ada item `GAGAL`/`SKIP`.
+  `partial:true` + `lines` bila ada baris `GAGAL`/`SKIP` (termasuk kegagalan
+  backup atau launcher).
 - `POST /security/ai-scan` (root, butuh `aiBaseUrl`+`aiModel`) — `AiScanner.scan`;
   output kosong atau `conflicts` bukan array (mis. `null`/string) dianggap
   gagal (`400`, bukan "bersih").
