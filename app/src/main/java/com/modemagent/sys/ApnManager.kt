@@ -384,9 +384,8 @@ object ApnManager {
     private fun isDefaultApn(a: Apn): Boolean = Apn.typeSet(a.type).contains("default")
 
     fun setGuardTarget(context: Context, apn: Apn): Config {
-        val cfg = ConfigStore.get()
         val numeric = apn.numeric.trim().ifBlank { simInfo(context).first }
-        val updated = ConfigStore.update(
+        val updated = ConfigStore.mutateChecked { cfg ->
             cfg.copy(
                 apnGuardEnabled = true,
                 apnGuardName = apn.name.trim(),
@@ -394,7 +393,7 @@ object ApnManager {
                 apnGuardType = apn.type.trim().ifEmpty { Apn.DEFAULT_TYPE },
                 apnGuardNumeric = numeric
             ).sanitized()
-        )
+        }
         AgentLog.i("APN", "guard target: '${updated.apnGuardName}' apn='${updated.apnGuardApn}' numeric='${updated.apnGuardNumeric}'")
         return updated
     }
@@ -539,7 +538,7 @@ object ApnManager {
         val arr = JSONArray()
         for (a in snap.apns) arr.put(a.toPublicJson())
         return JSONObject()
-            .put("ok", true)
+            .put("ok", snap.error.isBlank())
             .put("rootAvailable", snap.rootAvailable)
             .put("numeric", snap.numeric)
             .put("operator", snap.operatorName)

@@ -336,12 +336,16 @@ object Doctor {
         out.add(bandLockCheck(cfg, backendKind, bandSnap))
 
         if (root) {
-            val conflicts = Takeover.scan()
+            val scan = Takeover.scanOutcome()
             out.add(
                 Check(
                     "conflicts",
-                    conflicts.isEmpty(),
-                    if (conflicts.isEmpty()) "bersih" else "${conflicts.size} konflik: ${conflicts.joinToString("; ") { it.title }}"
+                    scan.ok && scan.conflicts.isEmpty(),
+                    when {
+                        !scan.ok -> "gagal scan: ${scan.error}"
+                        scan.conflicts.isEmpty() -> "bersih"
+                        else -> "${scan.conflicts.size} konflik: ${scan.conflicts.joinToString("; ") { it.title }}"
+                    }
                 )
             )
         } else {

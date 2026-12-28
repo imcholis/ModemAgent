@@ -46,6 +46,7 @@ class TakeoverScanTest {
             runShell = { cmd, _ ->
                 val dir = dirRegex.find(cmd)?.groupValues?.getOrNull(1)
                 when {
+                    cmd == "id -u" -> Shell.Result(0, "0")
                     dir != null && listings.containsKey(dir) -> Shell.Result(0, listings.getValue(dir))
                     dir != null -> Shell.Result(1, "")
                     cmd.startsWith("ls -d /data/adb/modules/acc") -> Shell.Result(1, "")
@@ -68,5 +69,30 @@ class TakeoverScanTest {
         assertFalse(ids.contains("file:/system/etc/init.d/00banner"))
         assertFalse(ids.contains("file:/system/etc/init.d/90userinit"))
         assertFalse(ids.contains("file:/sdcard/notes.txt"))
+    }
+
+    @Test
+    fun scanOutcomeReportsMissingRootInsteadOfClean() {
+        val outcome = Takeover.scanOutcome(
+            runShell = { _, _ -> Shell.Result(-1, "su: not found") },
+            readFile = { null },
+            exists = { false }
+        )
+        assertFalse(outcome.ok)
+        assertTrue(outcome.error.isNotBlank())
+        assertTrue(outcome.conflicts.isEmpty())
+    }
+
+    @Test
+    fun scanOutcomeReportsShellFailureDuringScan() {
+        val outcome = Takeover.scanOutcome(
+            runShell = { cmd, _ ->
+                if (cmd == "id -u") Shell.Result(0, "0") else Shell.Result(-2, "timeout")
+            },
+            readFile = { null },
+            exists = { false }
+        )
+        assertFalse(outcome.ok)
+        assertTrue(outcome.error.contains("shell"))
     }
 }

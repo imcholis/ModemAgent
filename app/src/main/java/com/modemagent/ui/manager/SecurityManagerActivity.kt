@@ -63,13 +63,21 @@ class SecurityManagerActivity : BaseManagerActivity() {
     private fun runScan() {
         if (!requireRoot()) return
         resultText = "Sedang mencari konflik…"
-        runTask(block = { Takeover.scan() }, onDone = { list ->
+        runTask(block = { Takeover.scanOutcome() }, onDone = { outcome ->
             scanned = true
-            conflicts = list
-            resultText = if (list.isEmpty()) "Tidak ada konflik yang terdeteksi."
-            else format(list) + "\n\nTekan 'Nonaktifkan' untuk membersihkan."
-            btnDisable?.isEnabled = list.isNotEmpty()
-            toast(if (list.isEmpty()) "Tidak ada konflik" else "${list.size} konflik ditemukan")
+            if (!outcome.ok) {
+                conflicts = emptyList()
+                resultText = "Gagal memeriksa konflik: ${outcome.error}"
+                btnDisable?.isEnabled = false
+                toast("Gagal memeriksa konflik")
+            } else {
+                val list = outcome.conflicts
+                conflicts = list
+                resultText = if (list.isEmpty()) "Tidak ada konflik yang terdeteksi."
+                else format(list) + "\n\nTekan 'Nonaktifkan' untuk membersihkan."
+                btnDisable?.isEnabled = list.isNotEmpty()
+                toast(if (list.isEmpty()) "Tidak ada konflik" else "${list.size} konflik ditemukan")
+            }
         })
     }
 
@@ -87,12 +95,12 @@ class SecurityManagerActivity : BaseManagerActivity() {
         ) {
             val items = conflicts
             resultText = "Sedang menonaktifkan konflik…"
-            runTask(block = { Takeover.takeOver(this, items) }, onDone = { lines ->
+            runTask(block = { Takeover.takeOverReport(this, items) }, onDone = { report ->
                 scanned = true
-                conflicts = emptyList()
-                btnDisable?.isEnabled = false
-                resultText = lines.joinToString("\n") { "• $it" }
-                toast("Pembersihan selesai")
+                conflicts = report.failed
+                btnDisable?.isEnabled = conflicts.isNotEmpty()
+                resultText = report.lines.joinToString("\n") { "• $it" }
+                toast(if (report.failed.isEmpty()) "Pembersihan selesai" else "${report.failed.size} item gagal")
             })
         }
     }

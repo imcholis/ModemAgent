@@ -16,8 +16,8 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.telephony.TelephonyManager
 import com.modemagent.R
+import com.modemagent.net.AgentApi
 import com.modemagent.net.HttpApi
-import com.modemagent.net.HttpRouter
 import com.modemagent.sys.AdbHealth
 import com.modemagent.sys.Airplane
 import com.modemagent.sys.ApnManager
@@ -86,6 +86,7 @@ class AgentService : Service() {
     private lateinit var thread: HandlerThread
     private lateinit var handler: Handler
     private var httpApi: HttpApi? = null
+    private var agentApi: AgentApi? = null
     private var callWatcher: CallStateWatcher? = null
     private var signalWatcher: SignalWatcher? = null
     private var started = false
@@ -753,14 +754,16 @@ class AgentService : Service() {
         if (!cfg.lteGuardEnabled && cfg.dataSimIndex !in 0..1) return
         if (!force && now - lastGuardAt < 300_000L) return
         lastGuardAt = now
-        val changes = try {
+        val res = try {
             NetworkGuard.enforce(cfg.lteGuardEnabled, cfg.ltePreferredMode, cfg.dataSimIndex)
         } catch (t: Throwable) {
-            AgentLog.w("NETGUARD", "gagal: ${t.message}")
-            return
+            NetworkGuard.WriteResult(false, error = t.message ?: t.javaClass.simpleName)
         }
-        if (changes.isNotEmpty()) {
-            Notifier.event("net_guard", "📡 Network guard: " + changes.joinToString("; "), 300_000L)
+        if (!res.ok) {
+            AgentLog.w("NETGUARD", "gagal: ${res.error}")
+        }
+        if (res.changes.isNotEmpty()) {
+            Notifier.event("net_guard", "📡 Network guard: " + res.changes.joinToString("; "), 300_000L)
         }
     }
 
@@ -1074,6 +1077,32 @@ class AgentService : Service() {
             apiPort = -1
             return
         }
+        val apiImpl = agentApi ?: AgentApi(
+            this,
+            object : AgentApi.Host {
+                override fun startService() {
+                    AgentService.start(this@AgentService)
+                }
+                override fun stopService() {
+                    AgentService.start(this@AgentService, AgentService.ACTION_STOP)
+                }
+                override fun requestRefresh() {
+                    handler.post { runManualRefresh("api") }
+                }
+                override fun reboot(): Boolean = requestReboot("api")
+                override fun airplaneTest(): Boolean = requestAirplaneTest()
+                override fun post(block: () -> Unit) {
+                    handler.post(block)
+                }
+                override fun refreshApnState() {
+                    handler.post { updateApnState(ConfigStore.get(), SystemClock.elapsedRealtime(), true) }
+                }
+                override fun refreshBandState() {
+                    handler.post { updateBandState(ConfigStore.get(), true) }
+                }
+                override fun rootAvailable(): Boolean = this@AgentService.rootAvailable
+            }
+        ).also { agentApi = it }
         val api = httpApi
         if (api == null) {
             val created = HttpApi(
@@ -1089,8 +1118,16 @@ class AgentService : Service() {
                         .put("updateUrl", ConfigStore.get().updateUrl)
                 },
                 { Stats.snapshot() },
-                onApn = { action, body -> handleApnApi(action, body) },
-                onBand = { action, body -> handleBandApi(action, body) }
+                onApn = { action, body -> apiImpl.apn(action, body) },
+                onBand = { action, body -> apiImpl.band(action, body) },
+                hooks = apiImpl.hooks(),
+                refreshReject = {
+                    when {
+                        !ConfigStore.get().enabled -> "Agent dijeda (config.enabled=false)"
+                        !rootAvailable -> "Root tidak tersedia (mode monitor-only)"
+                        else -> null
+                    }
+                }
             )
             created.start(cfg.httpApiPort)
             httpApi = created
@@ -1098,155 +1135,6 @@ class AgentService : Service() {
         } else if (!api.isRunning() || apiPort != cfg.httpApiPort) {
             api.start(cfg.httpApiPort)
             apiPort = cfg.httpApiPort
-        }
-    }
-
-    // ---------------------------------------------------------------- APN API
-
-    private fun handleApnApi(action: String, body: JSONObject): HttpRouter.Resp {
-        return when (action) {
-            "list" -> {
-                val snap = try {
-                    ApnManager.snapshot(this, rootOverride = rootAvailable)
-                } catch (t: Throwable) {
-                    ApnManager.Snapshot(rootAvailable = rootAvailable, error = t.message ?: t.javaClass.simpleName)
-                }
-                ApnManager.publishState(snap)
-                HttpRouter.Resp(200, ApnManager.apiJson(this, snap).toString())
-            }
-            "save" -> {
-                val apn = try {
-                    Apn.fromJson(body)
-                } catch (t: Throwable) {
-                    return apnErr(400, "JSON APN tidak valid: ${t.message}")
-                }
-                apnMutationResult(ApnManager.save(this, apn), "id")
-            }
-            "delete" -> {
-                val id = body.optLong("id", -1L)
-                if (id <= 0) return apnErr(400, "id wajib diisi")
-                apnMutationResult(ApnManager.delete(this, id), "id")
-            }
-            "select" -> {
-                val id = body.optLong("id", -1L)
-                if (id <= 0) return apnErr(400, "id wajib diisi")
-                val apply = body.optBoolean("apply", true)
-                apnMutationResult(ApnManager.select(this, id, applyNow = apply), "id")
-            }
-            "restore" -> apnMutationResult(ApnManager.restoreBackup(this), "preferredId")
-            else -> apnErr(400, "aksi APN tidak dikenal: $action")
-        }
-    }
-
-    private fun apnMutationResult(res: ApnOpResult, idKey: String): HttpRouter.Resp {
-        return if (res.ok) {
-            scheduleApnStateRefresh()
-            HttpRouter.Resp(
-                200,
-                JSONObject().put("ok", true).put(idKey, res.id).put("message", res.message).toString()
-            )
-        } else {
-            val code = if (res.error.startsWith("Butuh root", ignoreCase = true)) 403 else 400
-            apnErr(code, res.error)
-        }
-    }
-
-    private fun apnErr(code: Int, message: String): HttpRouter.Resp =
-        HttpRouter.Resp(code, JSONObject().put("ok", false).put("error", message).toString())
-
-    private fun scheduleApnStateRefresh() {
-        try {
-            handler.post { updateApnState(ConfigStore.get(), SystemClock.elapsedRealtime(), true) }
-        } catch (_: Throwable) {
-        }
-    }
-
-    // --------------------------------------------------------------- Band API
-
-    private fun handleBandApi(action: String, body: JSONObject): HttpRouter.Resp {
-        return when (action) {
-            "info" -> {
-                val snap = BandManager.snapshot(this, rootOverride = rootAvailable)
-                BandManager.publishState(snap)
-                HttpRouter.Resp(200, BandManager.apiJson(this, snap).toString())
-            }
-            "lock" -> {
-                val bands = parseBandsFromBody(body)
-                if (bands.isEmpty()) return bandErr(400, "bands wajib diisi (contoh [3,8,40])")
-                if (!Shell.isRoot()) return bandErr(403, "Butuh root untuk mengunci band")
-                val cfg = ConfigStore.get()
-                val res = BandManager.applyBands(this, bands, cfg, reconnect = body.optBoolean("reconnect", true))
-                if (!res.ok) {
-                    val code = if (res.error.startsWith("Butuh root", ignoreCase = true)) 403 else 400
-                    return bandErr(code, res.error)
-                }
-                val saved = ConfigStore.update(
-                    cfg.copy(bandLockEnabled = true, bandLockBands = BandLock.csv(bands), bandLockReapply = true).sanitized()
-                )
-                AgentState.bandLockBands = saved.bandLockBands
-                AgentState.bandLockAppliedAt = System.currentTimeMillis()
-                AgentState.bandLockState = "applied"
-                AgentState.bandLockError = ""
-                scheduleBandStateRefresh()
-                val arr = JSONArray()
-                for (b in bands) arr.put(b)
-                HttpRouter.Resp(
-                    200,
-                    JSONObject().put("ok", true).put("bands", arr).put("message", res.message).toString()
-                )
-            }
-            "rat" -> {
-                val mode = body.optInt("mode", -1)
-                if (mode !in 0..22) return bandErr(400, "mode RAT tidak valid (0..22)")
-                if (!Shell.isRoot()) return bandErr(403, "Butuh root untuk mengubah mode jaringan")
-                val res = BandManager.setRatMode(this, mode, reconnect = body.optBoolean("reconnect", true))
-                if (!res.ok) return bandErr(400, res.error)
-                ConfigStore.update(
-                    ConfigStore.get().copy(ltePreferredMode = mode, lteGuardEnabled = true).sanitized()
-                )
-                scheduleBandStateRefresh()
-                HttpRouter.Resp(
-                    200,
-                    JSONObject().put("ok", true).put("mode", mode).put("label", BandRat.label(mode))
-                        .put("message", res.message).toString()
-                )
-            }
-            "reset" -> {
-                if (!Shell.isRoot()) return bandErr(403, "Butuh root")
-                val cfg = ConfigStore.get()
-                val res = BandManager.resetBands(this, cfg, reconnect = body.optBoolean("reconnect", true))
-                if (!res.ok) return bandErr(400, res.error)
-                ConfigStore.update(cfg.copy(bandLockEnabled = false, bandLockBands = "").sanitized())
-                AgentState.bandLockAppliedAt = 0L
-                AgentState.bandLockState = "off"
-                AgentState.bandLockError = ""
-                scheduleBandStateRefresh()
-                HttpRouter.Resp(200, JSONObject().put("ok", true).put("message", res.message).toString())
-            }
-            else -> bandErr(400, "aksi band tidak dikenal: $action")
-        }
-    }
-
-    private fun parseBandsFromBody(body: JSONObject): List<Int> {
-        val arr = body.optJSONArray("bands")
-        if (arr != null) {
-            val out = ArrayList<Int>()
-            for (i in 0 until arr.length()) {
-                val n = arr.optInt(i, -1)
-                if (n in BandLock.MIN_BAND..BandLock.MAX_BAND) out.add(n)
-            }
-            return out.distinct().sorted()
-        }
-        return BandLock.parseCsv(body.optString("bands", ""))
-    }
-
-    private fun bandErr(code: Int, message: String): HttpRouter.Resp =
-        HttpRouter.Resp(code, JSONObject().put("ok", false).put("error", message).toString())
-
-    private fun scheduleBandStateRefresh() {
-        try {
-            handler.post { updateBandState(ConfigStore.get(), true) }
-        } catch (_: Throwable) {
         }
     }
 

@@ -169,6 +169,24 @@ object AiScanner {
 
     // --------------------------------------------------------------- network call
 
+    private fun redactKey(text: String, apiKey: String): String =
+        if (apiKey.isBlank()) text else text.replace(apiKey, "***")
+
+    /** Validasi respons HTTP chat-completions; output kosong/bukan JSON conflicts = gagal. */
+    internal fun parseScanResponse(code: Int, text: String, apiKey: String = ""): Outcome {
+        if (code !in 200..299) {
+            return Outcome(false, redactKey("HTTP $code: ${text.replace('\n', ' ').take(200)}", apiKey), emptyList())
+        }
+        if (text.isBlank()) return Outcome(false, "respons AI kosong", emptyList())
+        val content = extractContent(text)
+        if (content.isBlank()) return Outcome(false, "respons AI tidak berisi konten", emptyList())
+        val json = extractJsonObject(content)
+        if (json == null || json.optJSONArray("conflicts") == null) {
+            return Outcome(false, "format jawaban AI tidak valid (harus JSON conflicts)", emptyList())
+        }
+        return Outcome(true, "", parseConflicts(content))
+    }
+
     fun scan(baseUrl: String, apiKey: String, model: String, timeoutMs: Int = 45_000): Outcome {
         if (baseUrl.isBlank() || model.isBlank()) {
             return Outcome(false, "base URL / model kosong", emptyList())
@@ -202,14 +220,9 @@ object AiScanner {
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val text = if (stream == null) "" else stream.use { Updater.readBounded(it, MAX_RESPONSE_BYTES) ?: "" }
             conn.disconnect()
-            if (code !in 200..299) {
-                return Outcome(false, "HTTP $code: ${text.replace('\n', ' ').take(200)}", emptyList())
-            }
-            val content = extractContent(text)
-            val conflicts = parseConflicts(content)
-            Outcome(true, "", conflicts)
+            parseScanResponse(code, text, apiKey)
         } catch (t: Throwable) {
-            Outcome(false, "${t.javaClass.simpleName}: ${t.message}", emptyList())
+            Outcome(false, redactKey("${t.javaClass.simpleName}: ${t.message}", apiKey), emptyList())
         }
     }
 }

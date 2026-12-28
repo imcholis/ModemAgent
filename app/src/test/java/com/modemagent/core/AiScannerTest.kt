@@ -47,6 +47,34 @@ class AiScannerTest {
     }
 
     @Test
+    fun scanResponseRejectsEmptyOrInvalidContent() {
+        assertFalse(AiScanner.parseScanResponse(200, "").ok)
+        assertFalse(AiScanner.parseScanResponse(200, "not json").ok)
+        assertFalse(AiScanner.parseScanResponse(200, """{"choices":[]}""").ok)
+        assertFalse(AiScanner.parseScanResponse(200, """{"choices":[{"message":{"content":"hi"}}]}""").ok)
+        assertFalse(AiScanner.parseScanResponse(200, """{"choices":[{"message":{"content":"{\"other\":1}"}}]}""").ok)
+        assertFalse(AiScanner.parseScanResponse(200, """{"choices":[{"message":{"content":"{\"conflicts\":null}"}}]}""").ok)
+        assertFalse(AiScanner.parseScanResponse(200, """{"choices":[{"message":{"content":"{\"conflicts\":\"none\"}"}}]}""").ok)
+        val empty = AiScanner.parseScanResponse(200, """{"choices":[{"message":{"content":"{\"conflicts\":[]}"}}]}""")
+        assertTrue(empty.ok)
+        assertTrue(empty.conflicts.isEmpty())
+        val one = AiScanner.parseScanResponse(
+            200,
+            """{"choices":[{"message":{"content":"{\"conflicts\":[{\"kind\":\"setting\",\"target\":\"airplane_mode_on\",\"title\":\"x\",\"reason\":\"y\"}]}"}}]}"""
+        )
+        assertTrue(one.ok)
+        assertEquals(1, one.conflicts.size)
+    }
+
+    @Test
+    fun scanResponseRedactsKeyInErrors() {
+        val out = AiScanner.parseScanResponse(401, "bad key sk-secret-xyz", "sk-secret-xyz")
+        assertFalse(out.ok)
+        assertFalse(out.error.contains("sk-secret-xyz"))
+        assertTrue(out.error.contains("***"))
+    }
+
+    @Test
     fun allowlistRejectsDangerousTargets() {
         assertTrue(Takeover.isAllowedTarget("file", "/data/adb/service.d/modpes.sh"))
         assertFalse(Takeover.isAllowedTarget("file", "/data/adb/service.d/01-modem-agent.sh"))

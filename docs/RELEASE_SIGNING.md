@@ -1,4 +1,4 @@
-# Release Signing Key
+# Release Signing & Build Rilis
 
 APK rilis ditandatangani dengan release key khusus (bukan debug keystore).
 

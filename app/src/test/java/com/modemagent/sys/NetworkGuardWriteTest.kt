@@ -85,4 +85,55 @@ class NetworkGuardWriteTest {
         assertFalse(r.ok)
         assertTrue(r.changes.isEmpty())
     }
+
+    @Test
+    fun enforceFailsWhenWriteFails() {
+        val r = NetworkGuard.enforce(
+            lteGuardEnabled = true,
+            preferredMode = 11,
+            dataSimIndex = -1,
+            readModes = { mapOf("preferred_network_mode" to 9) },
+            readSim = { null },
+            run = { Shell.Result(1, "settings: denied") }
+        )
+        assertFalse(r.ok)
+        assertTrue("error=${r.error}", r.error.contains("Gagal menulis"))
+        assertTrue(r.changes.isEmpty())
+    }
+
+    @Test
+    fun enforceFailsWhenReadbackMismatches() {
+        val r = NetworkGuard.enforce(
+            lteGuardEnabled = true,
+            preferredMode = 11,
+            dataSimIndex = -1,
+            readModes = { mapOf("preferred_network_mode" to 9) },
+            readSim = { null },
+            run = { Shell.Result(0, "") }
+        )
+        assertFalse(r.ok)
+        assertTrue("error=${r.error}", r.error.contains("Verifikasi"))
+    }
+
+    @Test
+    fun enforceVerifiesModeAndSim() {
+        var mode = 9
+        var sim: Int? = null
+        val r = NetworkGuard.enforce(
+            lteGuardEnabled = true,
+            preferredMode = 11,
+            dataSimIndex = 0,
+            readModes = { mapOf("preferred_network_mode" to mode) },
+            readSim = { sim },
+            run = { cmd ->
+                if (cmd.endsWith("preferred_network_mode 11")) mode = 11
+                if (cmd.endsWith("multi_sim_data_call 0")) sim = 0
+                Shell.Result(0, "")
+            }
+        )
+        assertTrue("error=${r.error}", r.ok)
+        assertEquals(2, r.changes.size)
+        assertEquals(11, mode)
+        assertEquals(0, sim)
+    }
 }

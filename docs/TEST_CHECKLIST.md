@@ -22,3 +22,11 @@ Checklist generik untuk perangkat target yang sudah mendukung fitur-fitur aplika
 ## 5. Data Saver & regresi
 - [ ] Aktifkan Penghemat Data → Doctor peringatan; kecualikan aplikasi → status berubah.
 - [ ] Service restart setelah reboot, Watchdog 2 menit, APN/Band/Tethering/ADB, Telegram/SMS, OTA.
+
+## 6. Dashboard & API
+- [ ] Buka `http://<ip-perangkat>:8080/`, login dengan password API, cek 13 tab tampil dan data status/jaringan/sistem terisi.
+- [ ] Tanpa header `X-Password` → `401`; `GET /health` → `{"ok":true}`; body >8 KB ke endpoint umum → `413`.
+- [ ] Ubah password via dashboard (wajib password lama) lalu login ulang; reset ke `123456` hanya dari APK.
+- [ ] `POST /config`/`/config/import` invalid → `400` tanpa mengubah config; `/config/reset` mempertahankan password API; `/config/import` >256 KB → `413`.
+- [ ] Aksi root (refresh/reboot/band/STB/ADB/takeover) memerlukan password + root; aksi destruktif memakai modal konfirmasi di dashboard.
+- [ ] Dashboard tetap berfungsi tanpa internet (tanpa CDN/font eksternal) dan responsif di 375/768/1024/1440 px.

@@ -15,6 +15,13 @@
 - **Update gagal:** cek `update.json` dan izin pasang aplikasi.
 - **ADB tidak terdeteksi:** tekan Perbaiki ADB di menu ADB & Remote; pastikan kabel USB dan fungsi ADB aktif.
 
+## Dashboard & API
+- **Dashboard tidak bisa dibuka:** pastikan toggle di **Menu → Akses API & Dashboard** aktif, port sesuai (`httpApiPort`, default 8080), dan HP/laptop satu jaringan; cek `http://<ip-perangkat>:8080/health` → `{"ok":true}`.
+- **401 Unauthorized / password salah:** password dikirim lewat header `X-Password` (bukan query string). Default `123456`; ubah lewat dashboard (**Pengaturan → Ubah Password API**) atau **Akses API & Dashboard → Password API → Ubah Password**. Lupa password → reset ke default hanya dari APK Android (tidak ada endpoint reset).
+- **413 / 429:** body terlalu besar (8 KB umum, 300 KB config/import, impor 256 KB) atau kena rate limit 240 request/menit per IP; tunggu satu menit lalu ulangi.
+- **403 butuh root:** pastikan izin root Magisk aktif dan sudah diberikan; tanpa root hanya endpoint baca/monitor yang tersedia.
+- **Scan konflik gagal / tidak lengkap:** `POST /security/takeover` parsial (`400`, `partial:true`) menyisakan item gagal di cache; ulangi `{"all":true}` setelah masalah root/file diperbaiki. Detail kode status ada di [API.md](API.md).
+
 ## Internet via STB (khusus app)
 Fitur ini hanya merutekan traffic UID app Modem Agent sendiri lewat STB OpenWRT (table 100 + rule UID priority 12000). Tidak mengubah konfigurasi STB, firewall, DHCP, inject, atau Tailscale; STB tetap harus dalam kondisi siap.
 - **Prasyarat:** root/Magisk, **Sharing USB** aktif (`rndis0` HP = `192.168.42.129`), STB sudah menjalankan inject, dan **Tailscale di STB OFF**. IP peer STB di `usb0` bersifat DHCP dinamis (pernah `.50`, `.81`, `.160`, `.203`, `.253`) dan dideteksi otomatis dari neighbor/ARP — jangan di-hardcode.

@@ -3,6 +3,7 @@ package com.modemagent.core
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,5 +47,30 @@ class ConfigStorePasswordTest {
         val updated = ConfigStore.update(ConfigStore.get().copy(httpApiPasswordHash = hash))
         assertTrue(PasswordAuth.verifyHash(updated.httpApiPasswordHash, "newpass1"))
         assertTrue(PasswordAuth.verifyHash(ConfigStore.get().httpApiPasswordHash, "newpass1"))
+    }
+
+    @Test
+    fun mutateCheckedUpdatesAtomicallyAndKeepsStateOnFailure() {
+        val ctx = ctx()
+        ConfigStore.init(ctx)
+        ConfigStore.update(Config.DEFAULTS)
+        val updated = ConfigStore.mutateChecked { it.copy(failuresBeforeRefresh = 7) }
+        assertTrue(updated.failuresBeforeRefresh == 7)
+        assertTrue(ConfigStore.get().failuresBeforeRefresh == 7)
+        val disk = ConfigStore.configFile(ctx).readText(Charsets.UTF_8)
+        assertTrue(disk.contains("\"failuresBeforeRefresh\": 7"))
+
+        val before = ConfigStore.get()
+        try {
+            ConfigStore.mutateChecked {
+                it.copy(failuresBeforeRefresh = 9)
+                throw IllegalStateException("validasi gagal")
+            }
+            throw AssertionError("mutateChecked harus melempar exception")
+        } catch (_: IllegalStateException) {
+        }
+        assertEquals(before.failuresBeforeRefresh, ConfigStore.get().failuresBeforeRefresh)
+        val diskAfter = ConfigStore.configFile(ctx).readText(Charsets.UTF_8)
+        assertTrue(diskAfter.contains("\"failuresBeforeRefresh\": 7"))
     }
 }

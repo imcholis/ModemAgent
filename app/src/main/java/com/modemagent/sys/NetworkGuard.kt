@@ -42,39 +42,71 @@ object NetworkGuard {
 
     /**
      * Enforce the configured preferred mode and (optionally) data SIM slot.
-     * Returns human-readable change lines (empty = nothing to do / already compliant).
+     * Failures of any write or readback verification are returned in [WriteResult]
+     * so callers never report a failed guard as success.
      */
-    fun enforce(lteGuardEnabled: Boolean, preferredMode: Int, dataSimIndex: Int): List<String> {
+    fun enforce(
+        lteGuardEnabled: Boolean,
+        preferredMode: Int,
+        dataSimIndex: Int,
+        readModes: () -> Map<String, Int?> = { readPreferredModes() },
+        readSim: () -> Int? = { readDataSim() },
+        run: (String) -> Shell.Result = { cmd -> Shell.run(cmd, 10_000L) }
+    ): WriteResult {
         val changes = ArrayList<String>()
+        val failed = ArrayList<String>()
         if (lteGuardEnabled) {
             val target = targetMode(preferredMode)
-            val modes = readPreferredModes()
+            val modes = readModes()
             if (modes.isEmpty()) {
-                val r = Shell.run("settings put global preferred_network_mode $target", 10_000L)
+                val r = run("settings put global preferred_network_mode $target")
                 if (r.rc == 0) changes.add("preferred_network_mode diset ke $target")
-                else AgentLog.w("NETGUARD", "gagal set preferred_network_mode=$target rc=${r.rc}")
+                else failed.add("preferred_network_mode (rc=${r.rc})")
             } else {
                 for ((key, mode) in modes) {
                     if (mode == target) continue
-                    val r = Shell.run("settings put global $key $target", 10_000L)
-                    if (r.rc == 0) changes.add("$key: ${mode?.toString() ?: "?"} -> $target (kunci mode)")
-                    else AgentLog.w("NETGUARD", "gagal set $key=$target rc=${r.rc}")
+                    val r = run("settings put global $key $target")
+                    if (r.rc == 0) {
+                        changes.add("$key: ${mode?.toString() ?: "?"} -> $target (kunci mode)")
+                    } else {
+                        failed.add("$key (rc=${r.rc})")
+                        AgentLog.w("NETGUARD", "gagal set $key=$target rc=${r.rc}")
+                    }
                 }
             }
         }
         if (dataSimIndex in 0..1) {
-            val cur = readDataSim()
+            val cur = readSim()
             if (cur != dataSimIndex) {
-                val r = Shell.run("settings put global multi_sim_data_call $dataSimIndex", 10_000L)
+                val r = run("settings put global multi_sim_data_call $dataSimIndex")
                 if (r.rc == 0) {
                     changes.add("SIM data: ${cur?.toString() ?: "?"} -> $dataSimIndex (restart radio/reboot untuk terapkan)")
                 } else {
+                    failed.add("multi_sim_data_call (rc=${r.rc})")
                     AgentLog.w("NETGUARD", "gagal set multi_sim_data_call=$dataSimIndex rc=${r.rc}")
                 }
             }
         }
         for (c in changes) AgentLog.i("NETGUARD", c)
-        return changes
+        if (failed.isNotEmpty()) {
+            return WriteResult(false, changes, "Gagal menulis pengaturan jaringan: ${failed.joinToString(", ")}")
+        }
+        if (lteGuardEnabled) {
+            val target = targetMode(preferredMode)
+            val after = readModes()
+            val mismatched = after.entries.filter { it.value != target }.map { it.key }
+            if (after.isEmpty() || mismatched.isNotEmpty()) {
+                val detail = if (after.isEmpty()) "preferred_network_mode" else mismatched.joinToString(", ")
+                return WriteResult(false, changes, "Verifikasi mode jaringan gagal: $detail")
+            }
+        }
+        if (dataSimIndex in 0..1) {
+            val sim = readSim()
+            if (sim != dataSimIndex) {
+                return WriteResult(false, changes, "Verifikasi SIM data gagal: terbaca ${sim?.toString() ?: "?"}")
+            }
+        }
+        return WriteResult(true, changes)
     }
 
     /**

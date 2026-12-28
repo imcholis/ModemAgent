@@ -95,11 +95,46 @@ object Takeover {
     internal fun isConflictScript(name: String, content: String): Boolean =
         CONFLICT_WORDS.containsMatchIn(name) || CONFLICT_WORDS.containsMatchIn(content)
 
+    data class ScanOutcome(val conflicts: List<Conflict>, val error: String = "") {
+        val ok: Boolean get() = error.isBlank()
+    }
+
+    data class TakeOverReport(
+        val lines: List<String>,
+        val failed: List<Conflict>,
+        val succeeded: List<Conflict>
+    )
+
     fun scan(
         runShell: (String, Long) -> Shell.Result = { cmd, timeout -> Shell.run(cmd, timeout) },
         readFile: (String) -> String? = { Shell.readFile(it) },
         exists: (String) -> Boolean = { Shell.exists(it) }
-    ): List<Conflict> {
+    ): List<Conflict> = scanOutcome(runShell, readFile, exists).conflicts
+
+    /**
+     * Pindai konflik sambil melacak kegagalan shell. `ls` pada direktori yang tidak ada
+     * (rc 1/2) tetap normal; start gagal/timeout (rc < 0) atau command hilang (rc 127)
+     * dianggap error agar pemanggil tidak melaporkan "bersih" palsu.
+     */
+    fun scanOutcome(
+        runShell: (String, Long) -> Shell.Result = { cmd, timeout -> Shell.run(cmd, timeout) },
+        readFile: (String) -> String? = { Shell.readFile(it) },
+        exists: (String) -> Boolean = { Shell.exists(it) }
+    ): ScanOutcome {
+        var fatal = ""
+        fun shell(cmd: String, timeoutMs: Long): Shell.Result {
+            val r = runShell(cmd, timeoutMs)
+            if (r.rc < 0 || r.rc == 127) {
+                if (fatal.isEmpty()) fatal = "perintah shell gagal (rc=${r.rc}): ${r.firstLine.take(120)}"
+            }
+            return r
+        }
+
+        val root = shell("id -u", 3_000L)
+        if (root.rc != 0 || !Shell.isUidZero(root.out)) {
+            return ScanOutcome(emptyList(), "Butuh root / shell tidak tersedia")
+        }
+
         val out = ArrayList<Conflict>()
         val reported = HashSet<String>()
 
@@ -108,7 +143,7 @@ object Takeover {
         }
 
         fun scanDir(dir: String, storage: Boolean) {
-            val ls = runShell("ls -1 ${Shell.quote(dir)} 2>/dev/null", 3_000L)
+            val ls = shell("ls -1 ${Shell.quote(dir)} 2>/dev/null", 3_000L)
             if (ls.rc != 0) return
             for (f in ls.out.lines().map { it.trim() }.filter { it.isNotEmpty() }) {
                 if (f == OUR_LAUNCHER) continue
@@ -140,7 +175,7 @@ object Takeover {
         }
 
         // 3) ACC Magisk module
-        val acc = runShell("ls -d /data/adb/modules/acc* 2>/dev/null", 3_000L)
+        val acc = shell("ls -d /data/adb/modules/acc* 2>/dev/null", 3_000L)
         if (acc.rc == 0) {
             for (d in acc.out.lines().map { it.trim() }.filter { it.isNotEmpty() }) {
                 val disabled = exists("$d/disable")
@@ -157,7 +192,7 @@ object Takeover {
         }
 
         // 4) MacroDroid / AUT packages
-        val pkgs = runShell(
+        val pkgs = shell(
             "pm list packages 2>/dev/null | grep -i -E 'macrodroid|it\\.barbaro\\.aut|autotether'",
             5_000L
         )
@@ -171,7 +206,7 @@ object Takeover {
         }
 
         // 5) conflicting global left behind by modpes.sh
-        val radios = runShell("settings get global airplane_mode_radios", 3_000L).out.trim()
+        val radios = shell("settings get global airplane_mode_radios", 3_000L).out.trim()
         if (radios.isNotEmpty() && radios != "null" && radios != DEFAULT_RADIOS) {
             addConflict(
                 Conflict(
@@ -184,10 +219,9 @@ object Takeover {
             )
         }
 
-        return out
+        return ScanOutcome(out, fatal)
     }
 
-    /** Backup + disable whatever the quick [scan] reports. */
     fun takeOver(context: Context): List<String> = takeOver(context, scan())
 
     /** Pindahkan file hanya setelah backup terverifikasi ada; kegagalan cp tidak pernah diikuti rm. */
@@ -227,11 +261,17 @@ object Takeover {
     }
 
     /** Backup + disable a specific list of items (from quick scan or [AiScanner]). */
-    fun takeOver(context: Context, items: List<Conflict>): List<String> {
+    fun takeOver(context: Context, items: List<Conflict>): List<String> =
+        takeOverReport(context, items).lines
+
+    /** Seperti [takeOver], plus daftar item yang gagal/sukses agar cache scan bisa diperbarui akurat. */
+    fun takeOverReport(context: Context, items: List<Conflict>): TakeOverReport {
         val log = ArrayList<String>()
+        val failed = ArrayList<Conflict>()
+        val succeeded = ArrayList<Conflict>()
         if (!Shell.isRoot()) {
             log.add("GAGAL: butuh root (su tidak tersedia)")
-            return log
+            return TakeOverReport(log, items.toList(), emptyList())
         }
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         val backup = "/data/local/tmp/modemagent-backup/$stamp"
@@ -244,31 +284,35 @@ object Takeover {
         for (c in items) {
             if (!isAllowedTarget(c.kind, c.path)) {
                 skipped++
+                failed.add(c)
                 log.add("SKIP (tidak diizinkan): [${c.kind}] ${c.path}")
                 continue
             }
-            when (c.kind) {
+            val line = when (c.kind) {
                 "file" -> {
                     val name = c.path.substringAfterLast('/')
-                    log.add(moveConflictFile(c.path, "$backup/$name", c.title))
+                    moveConflictFile(c.path, "$backup/$name", c.title)
                 }
-                "module" -> log.add(disableModule(c.path))
+                "module" -> disableModule(c.path)
                 "package" -> {
                     val r = Shell.run("pm disable-user --user 0 ${Shell.quote(c.path)}", 6_000L)
-                    if (r.rc == 0) log.add("DISABLE package ${c.path} (aktif lagi: pm enable ${c.path})")
-                    else log.add("GAGAL disable package ${c.path}: ${r.firstLine.take(80)}")
+                    if (r.rc == 0) "DISABLE package ${c.path} (aktif lagi: pm enable ${c.path})"
+                    else "GAGAL disable package ${c.path}: ${r.firstLine.take(80)}"
                 }
                 "setting" -> {
                     val value = ALLOWED_SETTINGS[c.path]
                     if (value == null) {
-                        log.add("SKIP setting tidak dikenal: ${c.path}")
+                        "SKIP setting tidak dikenal: ${c.path}"
                     } else {
                         val r = Shell.run("settings put global ${c.path} $value", 3_000L)
-                        if (r.rc == 0) log.add("RESET ${c.path} -> $value")
-                        else log.add("GAGAL reset ${c.path}")
+                        if (r.rc == 0) "RESET ${c.path} -> $value"
+                        else "GAGAL reset ${c.path}"
                     }
                 }
+                else -> "SKIP tipe tidak dikenal: ${c.kind}"
             }
+            log.add(line)
+            if (line.startsWith("GAGAL") || line.startsWith("SKIP")) failed.add(c) else succeeded.add(c)
         }
         if (skipped > 0) log.add("$skipped item dilewati (di luar whitelist)")
 
@@ -285,6 +329,6 @@ object Takeover {
         }
 
         AgentLog.i("TAKEOVER", log.joinToString(" | "))
-        return log
+        return TakeOverReport(log, failed, succeeded)
     }
 }

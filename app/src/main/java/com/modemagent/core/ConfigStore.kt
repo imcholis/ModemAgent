@@ -56,6 +56,38 @@ object ConfigStore {
         return sanitized
     }
 
+    /**
+     * Seperti [update], tetapi melempar IOException bila penulisan file config gagal
+     * sehingga pemanggil API bisa melaporkan kegagalan jujur dan `current` tidak berubah.
+     */
+    fun updateChecked(newConfig: Config): Config = mutateChecked { newConfig }
+
+    /**
+     * Baca-ubah-tulis atomik di bawah [lock]: [transform] menerima config terkini dan
+     * hanya disimpan bila tidak melempar exception. Mencegah update paralel antar worker
+     * HTTP saling menimpa. Melempar IOException bila penulisan file gagal.
+     */
+    fun mutateChecked(transform: (Config) -> Config): Config {
+        val saved: Config
+        synchronized(lock) {
+            val next = ensurePassword(transform(current).sanitized())
+            val ctx = appContext
+            if (ctx != null) {
+                try {
+                    writeTextAtomic(configFile(ctx), next.toJson().toString(2))
+                } catch (t: Throwable) {
+                    AgentLog.w("CFG", "save failed: ${t.message}")
+                    throw IOException("gagal menyimpan config: ${t.message ?: t.javaClass.simpleName}", t)
+                }
+            }
+            current = next
+            saved = next
+        }
+        AgentLog.setMaxBytes(saved.logMaxBytes)
+        AgentLog.i("CFG", "config updated (hosts=${saved.hosts}, interval=${saved.probeIntervalMs}ms, fails=${saved.failuresBeforeRefresh})")
+        return saved
+    }
+
     fun configFile(ctx: Context = appContext!!): File = File(ctx.filesDir, "config.json")
 
     fun configPath(ctx: Context = appContext!!): String = configFile(ctx).absolutePath

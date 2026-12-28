@@ -54,12 +54,17 @@ object Notifier {
     }
 
     /** Sends a test message, bypassing the rate limit. */
-    fun test(): Boolean {
+    fun test(): Boolean = testResult().ok
+
+    /** Sends a test message and returns the redacted error when it fails. */
+    fun testResult(): Telegram.SendResult {
         val c = ConfigStore.get()
-        if (!Telegram.isConfigured(c.telegramBotToken, c.telegramChatId)) return false
-        val ok = Telegram.send(c.telegramBotToken, c.telegramChatId, "Modem Agent\n✅ Tes notifikasi berhasil")
-        AgentLog.i("NOTIFY", "test sent=$ok")
-        return ok
+        if (!Telegram.isConfigured(c.telegramBotToken, c.telegramChatId)) {
+            return Telegram.SendResult(false, "Token bot dan Chat ID belum diisi")
+        }
+        val result = Telegram.sendResult(c.telegramBotToken, c.telegramChatId, "Modem Agent\n✅ Tes notifikasi berhasil")
+        AgentLog.i("NOTIFY", "test sent=${result.ok}")
+        return result
     }
 
     fun formatDuration(ms: Long): String {

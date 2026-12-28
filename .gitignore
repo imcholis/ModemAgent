@@ -1,5 +1,6 @@
 # Gradle / build
 .gradle/
+.kotlin/
 build/
 app/build/
 local.properties
@@ -7,6 +8,9 @@ local.properties
 .idea/
 captures/
 .cxx/
+*.apk
+*.aab
+*.idsig
 
 # local artifacts / tooling (not part of the source repo)
 dist/

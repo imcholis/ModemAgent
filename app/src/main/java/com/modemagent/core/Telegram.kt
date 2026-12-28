@@ -19,8 +19,16 @@ object Telegram {
     internal fun redactToken(text: String, token: String): String =
         if (token.isBlank()) text else text.replace(token, "***")
 
-    fun send(botToken: String, chatId: String, text: String, timeoutMs: Int = 10_000): Boolean {
-        if (!isConfigured(botToken, chatId)) return false
+    data class SendResult(val ok: Boolean, val error: String = "")
+
+    fun send(botToken: String, chatId: String, text: String, timeoutMs: Int = 10_000): Boolean =
+        sendResult(botToken, chatId, text, timeoutMs).ok
+
+    /** Seperti [send], tetapi mengembalikan error teredaksi agar bisa dilaporkan ke API. */
+    fun sendResult(botToken: String, chatId: String, text: String, timeoutMs: Int = 10_000): SendResult {
+        if (!isConfigured(botToken, chatId)) {
+            return SendResult(false, "Token bot dan Chat ID belum diisi")
+        }
         val url = URL("https://api.telegram.org/bot$botToken/sendMessage")
         val payload = buildFormPayload(chatId, text)
         var lastErr = ""
@@ -40,7 +48,7 @@ object Telegram {
                     ""
                 }
                 conn.disconnect()
-                if (code in 200..299) return true
+                if (code in 200..299) return SendResult(true)
                 lastErr = "http $code ${redactToken(resp, botToken).take(120)}"
             } catch (t: Throwable) {
                 lastErr = redactToken("${t.javaClass.simpleName}: ${t.message}", botToken)
@@ -53,6 +61,6 @@ object Telegram {
             }
         }
         AgentLog.w("TG", "send failed: $lastErr")
-        return false
+        return SendResult(false, lastErr.ifBlank { "gagal mengirim" })
     }
 }
