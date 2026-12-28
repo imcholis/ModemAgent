@@ -1,6 +1,6 @@
 # Changelog
 
-## Belum Dirilis
+## 0.2.0 (2026-12-28)
 
 - **API & Dashboard web full-remote:** dashboard web self-contained 13 tab (Beranda, Jaringan, APN, Band, Tethering & STB, ADB & Remote, Baterai, Notifikasi, Keamanan, Pembaruan, Sistem & Doctor, Log, Pengaturan) tanpa CDN/font eksternal + endpoint full-remote setara fitur APK (recovery/preset, service/agent, network, APN preset/backup/import/guard, band engineer, tethering/STB, ADB TCP, power, notifications, security/AI, update, config export/import/reset, doctor, log humanis/export, system). Autentikasi password API (`X-Password`, hash PBKDF2-HMAC-SHA1 + salt, wajib password lama untuk ganti, reset hanya via APK, tanpa endpoint reset), rate limit 240/menit/IP, body 8 KB/300 KB, secret tidak dipantulkan, `Cache-Control: no-store` untuk export/config.
 - **Hardening API:** update config atomik (`ConfigStore.mutateChecked`), verifikasi readback `NetworkGuard`, validasi respons AI `AiScanner` + redaksi kunci, error Telegram/APN jujur, status `403` konsisten untuk kegagalan root, cache `Takeover` hanya membuang item sukses dan kegagalan shell scan dilaporkan (bukan "bersih" palsu), update APN tanpa password tidak pernah mengosongkan password saat snapshot gagal.

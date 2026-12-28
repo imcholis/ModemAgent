@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "0.1.7",
-  "apkUrl": "https://github.com/imcholis/ModemAgent/releases/download/v0.1.7/ModemAgent-0.1.7.apk",
-  "notes": "Modem Agent 0.1.7: recheck akses root otomatis (service tiap 30 dtk, Doctor fresh check, layar manager saat resume/sinkron state) sehingga izin Magisk yang diberikan setelah app start langsung terbaca; 258 test."
+  "versionCode": 3,
+  "versionName": "0.2.0",
+  "apkUrl": "https://github.com/imcholis/ModemAgent/releases/download/v0.2.0/ModemAgent-0.2.0.apk",
+  "notes": "Modem Agent 0.2.0: dashboard web full-remote 13 tab + API setara fitur APK (password API ter-hash, rate limit), Internet via STB khusus app, remote scrcpy via STB, hardening API/config/keamanan; 335 test."
 }
